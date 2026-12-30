@@ -1,0 +1,16 @@
+智慧教室工具 V13.0｜重新匯出完整專案包
+
+這個 ZIP 已改為「專案根目錄直放」格式。開啟 ZIP 後應立即看到：
+- index.html
+- remote.html
+- server.py
+- scripts/
+- styles/
+- games/
+- manifest.json
+
+請將 ZIP 內所有內容解壓縮到同一個資料夾，不要只單獨取出 index.html。
+建議使用 Windows 內建「全部解壓縮」或 7-Zip；解壓後執行「啟動教室助手.bat」，或在本機伺服器環境開啟 index.html。
+
+本包保留 V13.0 音量監控、寶箱任務規則與舊版資料相容更新，以及原專案的其他功能與檔案。
+若瀏覽器未授予麥克風權限，請確認使用 localhost 或 HTTPS，並在瀏覽器允許麥克風。

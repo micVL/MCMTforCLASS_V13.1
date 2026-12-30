@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>公會派對五合一 V9.16：公會戰爭嵌入橋接版</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{
+  --bg:#0f1426;--bg2:#1b2342;--card:#161d36;--card2:#1f2847;
+  --ink:#f2f4fb;--dim:#9ba6c7;--gold:#f5b841;--gold-d:#b87e14;
+  --a:#24d1e0;--b:#ff4d79;--line:#2e3a61;--fire:#ff6a2b;--mist:#80a7e0;
+  --shadow:0 10px 28px rgba(0,0,0,.42);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{font-size:clamp(12px,1.78vh,20px)}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;user-select:none}
+body{
+  background:
+    radial-gradient(circle at 12% 18%,rgba(36,209,224,.14),transparent 38%),
+    radial-gradient(circle at 88% 20%,rgba(255,77,121,.14),transparent 38%),
+    radial-gradient(circle at 50% 90%,rgba(245,184,65,.09),transparent 45%),
+    linear-gradient(180deg,#121830 0%,var(--bg) 55%,#0b0f1e 100%);
+  transition:background .35s ease,color .35s ease;
+}
+/* Garden / Oasis Light Theme (Both Lobby & In-Game for Snail/Camel) */
+body.theme-garden{
+  color:#253828;
+  background:
+    radial-gradient(circle at 10% 10%,#fff9db 0,transparent 35%),
+    radial-gradient(circle at 90% 12%,#dff7e2 0,transparent 38%),
+    linear-gradient(180deg,#e9f9e9 0%,#d6f0da 58%,#f4ecd2 100%);
+}
+body.theme-garden #setup h1{color:#266b38;text-shadow:0 2px 0 rgba(255,255,255,.85)}
+body.theme-garden #setup .sub{color:#456649}
+body.theme-garden .mtab{background:#fffdf6;border-color:#96c79a;color:#3c5c40}
+body.theme-garden .mtab.active{background:linear-gradient(180deg,#52b788,#2d6a4f);color:#fff;border-color:#b7e4c7;box-shadow:0 4px 0 #1b4332}
+body.theme-garden details.teacher-box{background:#fffdf6;border-color:#74b378;color:#253828;box-shadow:0 6px 18px rgba(56,102,65,.12)}
+body.theme-garden details.teacher-box summary{color:#266b38}
+body.theme-garden .t-sec{background:#f2faf0;border-color:#b5d9b7;color:#253828}
+body.theme-garden .t-sec h4{color:#266b38;border-bottom-color:#b5d9b7}
+body.theme-garden .t-sec input,body.theme-garden .t-sec select{background:#fff;border-color:#96c79a;color:#223325}
+body.theme-garden .big{background:linear-gradient(180deg,#52b788,#2d6a4f);color:#fff;border-color:#b7e4c7;box-shadow:0 5px 0 #1b4332}
+
+h1,h2,h3,.serif{font-family:"Noto Serif TC","Source Han Serif TC","PMingLiU",serif}
+button{font:inherit;color:inherit;cursor:pointer;border:0;touch-action:manipulation;transition:transform .12s,filter .12s,box-shadow .12s}
+button:disabled{opacity:.35;cursor:not-allowed;filter:grayscale(.5)}
+button:not(:disabled):active{transform:scale(.95)}
+input[type=text],input[type=number],select{
+  background:#0d1224;border:2px solid var(--line);border-radius:10px;
+  color:var(--ink);font:inherit;padding:.32rem .55rem;outline:none
+}
+input:focus,select:focus{border-color:var(--gold)}
+
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:60}
+#flash.go{animation:fl .55s ease-out}
+@keyframes fl{0%{opacity:.92}100%{opacity:0}}
+.shake{animation:sh .55s}
+@keyframes sh{0%,100%{transform:none}15%{transform:translate(-14px,8px) rotate(-.6deg)}35%{transform:translate(12px,-9px) rotate(.6deg)}55%{transform:translate(-9px,-5px)}75%{transform:translate(7px,5px)}}
+
+/* Big Skill & Dice Roll Center FX */
+#skillFx{
+  position:fixed;inset:0;z-index:55;pointer-events:none;display:none;
+  place-items:center;background:radial-gradient(circle,rgba(255,255,255,.28),rgba(5,8,20,.65))
+}
+#skillFx.show{display:grid;animation:sfxFade 1.25s ease-out forwards}
+@keyframes sfxFade{0%{opacity:0}16%{opacity:1}78%{opacity:1}100%{opacity:0}}
+.sfx-badge{
+  width:9.5rem;height:9.5rem;border-radius:50%;margin:0 auto;display:grid;place-items:center;
+  border:6px solid #fff;box-shadow:0 12px 35px rgba(0,0,0,.45);font-size:5.8rem;
+  animation:sfxPop 1.05s cubic-bezier(.18,1.35,.3,1)
+}
+@keyframes sfxPop{0%{transform:scale(.2) rotate(-25deg)}35%{transform:scale(1.22) rotate(8deg)}55%{transform:scale(1) rotate(-4deg)}100%{transform:scale(1.15) rotate(0)}}
+.sfx-text{font-size:2.6rem;font-weight:900;color:#fff;text-shadow:0 4px 18px rgba(0,0,0,.85);margin-top:.55rem}
+
+/* ---------- Panel Persistent & Burst Skill VFX ---------- */
+.panel{overflow:visible}
+/* Frozen Ice Block (Opponent) */
+.panel.fx-frozen{
+  border-color:#7ce8ff !important;
+  box-shadow:0 0 0 4px rgba(124,232,255,.75),0 0 42px rgba(72,202,228,.75),inset 0 0 55px rgba(144,224,239,.45) !important;
+  filter:saturate(1.25) brightness(1.06) !important;
+}
+.panel.fx-frozen::after{
+  content:"❄️ 冰凍中 ❄️";
+  position:absolute;inset:0;border-radius:19px;pointer-events:none;z-index:12;
+  display:grid;place-items:center;font-size:2.1rem;font-weight:900;letter-spacing:.08em;
+  color:#e8fbff;text-shadow:0 0 14px #00b4d8,0 3px 10px rgba(0,30,60,.85);
+  background:
+    linear-gradient(135deg,rgba(180,242,255,.42) 0%,rgba(72,202,228,.18) 50%,rgba(220,250,255,.48) 100%);
+  border:3px solid rgba(202,240,248,.9);
+  backdrop-filter:blur(1.5px);
+  animation:icePulse 1.4s ease-in-out infinite alternate;
+}
+@keyframes icePulse{from{opacity:.82}to{opacity:1}}
+
+/* Overload Fire Aura (Self) - 旋轉流光火焰版 */
+.panel.fx-fire{
+  border-color:#ff9e00 !important;
+  box-shadow:0 0 0 4px rgba(255,106,43,.9),0 0 42px rgba(255,80,0,.85),inset 0 0 50px rgba(255,100,0,.45) !important;
+  position:relative;overflow:hidden;
+}
+.panel.fx-fire::after{
+  content:"";position:absolute;inset:0;border-radius:20px;pointer-events:none;z-index:11;
+  background:linear-gradient(110deg,transparent 0%,transparent 30%,rgba(255,190,43,.38) 44%,rgba(255,77,46,.52) 50%,rgba(255,190,43,.32) 56%,transparent 70%,transparent 100%);
+  transform:translateX(-120%);
+  animation:fireFlow 1.8s ease-in-out infinite;
+}
+.panel.fx-fire::before{
+  content:"🔥 超載 ×2";position:absolute;top:-.9rem;right:.7rem;padding:.12rem .6rem;border-radius:99px;
+  font-size:.95rem;font-weight:900;color:#fff;background:linear-gradient(90deg,#ff4d2e,#ff9e00);
+  border:2px solid #ffe49c;z-index:15;pointer-events:none;
+  box-shadow:0 0 14px #ff5400;animation:flameDance .45s ease-in-out infinite alternate;
+}
+@keyframes fireFlow{
+  0%{transform:translateX(-120%)}
+  100%{transform:translateX(120%)}
+}
+@keyframes flameDance{from{transform:scale(1) rotate(-2deg)}to{transform:scale(1.1) rotate(2deg)}}
+
+/* Ward / Shield Aura - 淺藍與銀色玻璃流光屏障 */
+.panel.fx-ward{
+  border-color:#d8f3ff !important;
+  box-shadow:0 0 0 4px rgba(186,230,253,.9),0 0 42px rgba(125,211,252,.65),inset 0 0 48px rgba(224,242,254,.35) !important;
+  position:relative;overflow:hidden;
+  background-image:linear-gradient(135deg,rgba(255,255,255,.12) 0%,rgba(125,211,252,.08) 50%,rgba(226,232,240,.14) 100%);
+}
+.panel.fx-ward::after{
+  content:"";position:absolute;inset:0;border-radius:20px;pointer-events:none;z-index:11;
+  background:linear-gradient(105deg,transparent 0%,transparent 32%,rgba(255,255,255,.32) 44%,rgba(125,211,252,.48) 50%,rgba(226,232,240,.32) 56%,transparent 68%,transparent 100%);
+  transform:translateX(-120%);
+  animation:glassFlow 3.8s ease-in-out infinite;
+}
+.panel.fx-ward::before{
+  content:"🛡️ 魔法結界";position:absolute;top:-.9rem;right:.7rem;padding:.12rem .6rem;border-radius:99px;
+  font-size:.9rem;font-weight:900;color:#082f49;background:linear-gradient(90deg,#e0f2fe,#bae6fd,#f1f5f9);
+  border:2px solid #fff;z-index:15;pointer-events:none;
+  box-shadow:0 0 14px rgba(186,230,253,.9);
+}
+@keyframes glassFlow{
+  0%{transform:translateX(-120%)}
+  100%{transform:translateX(120%)}
+}
+
+/* Forced Chains (21) - 鎖鏈禁錮只鎖「停牌」，不擋道具與畫面 */
+.panel.fx-force{
+  border-color:#c77dff !important;
+  box-shadow:0 0 0 3px rgba(199,125,255,.78),0 0 30px rgba(157,78,221,.55) !important;
+  animation:chainTighten .45s cubic-bezier(.2,1.3,.4,1);
+}
+.panel.fx-force::after{
+  content:"⛓️ 停牌已鎖定";
+  position:absolute;top:-.9rem;right:.7rem;padding:.12rem .65rem;border-radius:99px;
+  font-size:.9rem;font-weight:900;color:#ffd166;
+  background:linear-gradient(90deg,#240046,#5a189a,#240046);
+  border:2px solid #e0aaff;z-index:15;pointer-events:none;
+  box-shadow:0 0 14px rgba(199,125,255,.85);
+}
+@keyframes chainTighten{
+  0%{transform:scale(1.02)}
+  25%{transform:translateX(-5px)}
+  50%{transform:translateX(5px)}
+  75%{transform:translateX(-3px)}
+  100%{transform:none}
+}
+.sact.self.locked-chain{
+  position:relative;overflow:hidden;
+  background:linear-gradient(180deg,#2c1645,#170a26) !important;
+  border:2.5px solid #c77dff !important;
+  color:#ffd166 !important;
+  opacity:.95 !important;
+  box-shadow:0 0 14px rgba(199,125,255,.55),inset 0 0 14px rgba(0,0,0,.7) !important;
+}
+.sact.self.locked-chain::before,
+.sact.self.locked-chain::after{
+  content:"⛓️⛓️⛓️⛓️⛓️";
+  position:absolute;left:-15%;right:-15%;text-align:center;
+  font-size:.82rem;letter-spacing:-.12em;line-height:1;
+  color:#e0aaff;text-shadow:0 1px 4px rgba(0,0,0,.9);
+  pointer-events:none;opacity:.85;
+}
+.sact.self.locked-chain::before{top:50%;transform:translateY(-50%) rotate(14deg)}
+.sact.self.locked-chain::after{top:50%;transform:translateY(-50%) rotate(-14deg)}
+.sact.self.locked-chain span{position:relative;z-index:2;background:rgba(24,10,38,.88);padding:.08rem .4rem;border-radius:6px;border:1px solid #c77dff}
+
+/* Heal Aura - 淺綠色由下而上柔和波浪流光（比照超載 / 結界寫法） */
+.panel.fx-heal{
+  border-color:#86efac !important;
+  box-shadow:0 0 0 4px rgba(134,239,172,.9),0 0 42px rgba(74,222,128,.65),inset 0 0 48px rgba(187,247,208,.35) !important;
+  position:relative;overflow:hidden;
+}
+.panel.fx-heal::after{
+  content:"";position:absolute;inset:0;border-radius:20px;pointer-events:none;z-index:11;
+  background:linear-gradient(0deg,transparent 0%,transparent 28%,rgba(134,239,172,.26) 44%,rgba(187,247,208,.45) 52%,rgba(134,239,172,.2) 60%,transparent 76%,transparent 100%);
+  transform:translateY(115%);
+  animation:healWaveRise 1.6s ease-out forwards;
+}
+.panel.fx-heal::before{
+  content:"💚 生命回復";position:absolute;top:-.9rem;right:.7rem;padding:.12rem .6rem;border-radius:99px;
+  font-size:.9rem;font-weight:900;color:#064e3b;background:linear-gradient(90deg,#dcfce7,#86efac,#bbf7d0);
+  border:2px solid #fff;z-index:15;pointer-events:none;
+  box-shadow:0 0 14px rgba(134,239,172,.9);
+}
+@keyframes healWaveRise{
+  0%{transform:translateY(115%);opacity:0}
+  20%{opacity:1}
+  80%{opacity:.85}
+  100%{transform:translateY(-115%);opacity:0}
+}
+
+/* Shield Cast Burst */
+.fx-burst-ward{animation:bWard 1s ease-out !important}
+@keyframes bWard{
+  0%{box-shadow:0 0 0 0 rgba(186,230,253,1),inset 0 0 85px rgba(255,255,255,.85);transform:scale(1.03)}
+  50%{box-shadow:0 0 0 16px rgba(125,211,252,.5),inset 0 0 50px rgba(186,230,253,.45)}
+  100%{box-shadow:0 0 0 32px rgba(125,211,252,0);transform:scale(1)}
+}
+
+/* ---------- Setup / Lobby ---------- */
+#setup{height:100%;padding:2vh 3vw;display:flex;flex-direction:column;gap:1.3vh;overflow:auto}
+#setup h1{text-align:center;font-size:2.35rem;color:var(--gold);letter-spacing:.1em;text-shadow:0 0 24px rgba(245,184,65,.35)}
+#setup .sub{text-align:center;color:var(--dim);font-size:.98rem}
+.top-bar{
+  display:flex;justify-content:center;align-items:center;gap:1rem;flex-wrap:wrap;
+  background:var(--card);border:2px solid var(--line);border-radius:18px;
+  padding:.75rem 1.2rem;box-shadow:var(--shadow)
+}
+.top-bar label{display:flex;align-items:center;gap:.4rem;font-weight:700;color:var(--ink)}
+.top-bar input[type=number]{width:4rem;text-align:center;font-weight:800}
+
+.mode-tabs{display:flex;gap:.55rem;flex-wrap:wrap;justify-content:center}
+.mtab{
+  padding:.55rem 1.15rem;border-radius:14px;background:var(--card2);border:2px solid var(--line);
+  font-weight:800;color:var(--dim);font-size:1.02rem
+}
+.mtab.active{
+  background:linear-gradient(180deg,#ffcb52,#e8a020);color:#1d1202;
+  border-color:#ffdf8c;box-shadow:0 0 18px rgba(245,184,65,.45),0 4px 0 var(--gold-d)
+}
+
+details.teacher-box{
+  background:var(--card);border:2px dashed #4a5a8c;border-radius:16px;
+  padding:.6rem 1rem;box-shadow:var(--shadow)
+}
+details.teacher-box summary{cursor:pointer;font-weight:800;color:var(--gold);font-size:1.02rem;text-align:center}
+.t-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:.7rem;margin-top:.8rem}
+.t-sec{background:#11172d;border:1px solid var(--line);border-radius:12px;padding:.65rem .8rem;font-size:.9rem;display:flex;flex-direction:column;gap:.45rem}
+.t-sec h4{color:var(--gold);font-size:.95rem;border-bottom:1px solid var(--line);padding-bottom:.25rem}
+.t-row{display:flex;align-items:center;justify-content:space-between;gap:.4rem;flex-wrap:wrap}
+.t-row input[type=number]{width:3.8rem;padding:.2rem .35rem;text-align:center}
+
+.gcards{display:grid;grid-template-columns:1fr 1fr;gap:1.5vw;min-height:0}
+.gcard{background:var(--card);border:2px solid var(--c);border-radius:18px;padding:1rem;display:flex;flex-direction:column;gap:.6rem;box-shadow:var(--shadow)}
+.gcard.A{--c:var(--a)}.gcard.B{--c:var(--b)}
+.gcard label{display:flex;align-items:center;gap:.5rem;color:var(--dim);font-weight:700}
+.gcard input[type=text]{flex:1;font-size:1.25rem;color:var(--c);font-weight:800}
+.gcard input[type=number]{width:5rem;font-size:1.1rem}
+.shop{display:flex;flex-direction:column;gap:.45rem}
+.row{display:flex;align-items:center;gap:.6rem;padding:.45rem .65rem;background:#11172d;border:1px solid var(--line);border-radius:12px}
+.row .t{flex:1}.row .t b{font-size:1rem}.row .t small{display:block;color:var(--dim);font-size:.82rem}
+.row .q{min-width:1.6rem;text-align:center;font-size:1.2rem;font-weight:800}
+.sq{width:2.3rem;height:2.3rem;border-radius:10px;background:var(--c);color:#0b1020;font-size:1.3rem;font-weight:900}
+.left{margin-top:auto;font-size:1rem;font-weight:800;color:var(--gold)}
+
+#raceSetup{
+  display:none;background:#fffdf6;border:3px solid #67a86b;color:#2b3a2e;
+  border-radius:18px;padding:1rem 1.2rem;box-shadow:0 8px 24px rgba(56,102,65,.18);
+  flex-direction:column;gap:.75rem
+}
+#raceSetup h3{color:#2f7d44}
+#raceSetup input[type=text],#raceSetup select{background:#f4fbf2;border:2px solid #96c79a;color:#223325}
+.rp-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.6rem}
+.rp-item{display:flex;align-items:center;gap:.45rem;background:#eef9ec;border:2px solid #a9d6ad;border-radius:12px;padding:.5rem}
+.rp-dot{width:1.15rem;height:1.15rem;border-radius:50%;flex:none;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.rp-item input[type=text]{width:100%;min-width:0;padding:.25rem .45rem;font-weight:700}
+
+.big{
+  padding:.85rem 2.6rem;border-radius:16px;font-size:1.45rem;font-weight:900;
+  background:linear-gradient(180deg,#ffd15c,#f0a01c);color:#261602;
+  border:2px solid #ffe49c;box-shadow:0 0 24px rgba(245,184,65,.35),0 5px 0 var(--gold-d);
+  align-self:center;margin-top:.3rem
+}
+
+/* ---------- Duel Game (Starlight Arena Dark Theme) ---------- */
+#game{display:none;height:100%;grid-template-columns:1fr 1.02fr 1fr;gap:1vw;padding:1.2vh 1vw}
+.panel{background:var(--card);border:3px solid var(--c);border-radius:22px;padding:1vh .9vw;display:flex;flex-direction:column;gap:.65vh;box-shadow:var(--shadow);min-height:0;position:relative;transition:.25s}
+.panel.A{--c:var(--a)}.panel.B{--c:var(--b)}
+.panel.on{box-shadow:0 0 0 4px var(--c),0 0 38px color-mix(in srgb,var(--c) 45%,transparent);transform:scale(1.015);z-index:3}
+.panel.off{opacity:.42;filter:grayscale(.45);transform:scale(.965);pointer-events:none}
+.panel.off.fx-frozen{opacity:.88;filter:none}
+.turn-pill{position:absolute;top:-.8rem;left:50%;transform:translateX(-50%);padding:.22rem 1.05rem;border-radius:99px;background:var(--c);color:#090d1a;font-weight:900;font-size:.9rem;white-space:nowrap;animation:bob .7s infinite alternate}
+@keyframes bob{from{transform:translate(-50%,0)}to{transform:translate(-50%,-5px)}}
+.panel h2{font-size:1.65rem;color:var(--c);text-align:center;margin-top:.25rem}
+.hearts{text-align:center;font-size:1.5rem;min-height:2rem}
+.badges{text-align:center;min-height:1.55rem;font-weight:800;font-size:.82rem}
+.badges span{display:inline-block;margin:.08rem .18rem;padding:.12rem .55rem;border-radius:99px;background:#0d1224;border:1.5px solid var(--c);color:var(--ink)}
+.items{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:.45vh .45vw;flex:1;min-height:0}
+.it{border-radius:14px;background:#11172d;border:2px solid color-mix(in srgb,var(--c) 70%,var(--line));display:flex;flex-direction:column;align-items:center;justify-content:center;padding:.18rem;text-align:center;color:var(--ink)}
+.it .i{font-size:1.55rem}.it b{font-size:.92rem}.it small{font-size:.68rem;color:var(--dim)}
+.it.empty{border-style:dashed;border-color:var(--line);background:#0f1428;opacity:.4}
+.side-acts{display:grid;grid-template-columns:1fr 1fr;gap:.55rem;margin:.25rem 0}
+.sact{padding:1.05rem .45rem;border-radius:16px;font-size:1.18rem;font-weight:900;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.45)}
+.sact.atk{background:linear-gradient(180deg,#ff7e47,#d62c35)}.sact.self{background:linear-gradient(180deg,#3da9fc,#2166b5)}
+.air{padding:.52rem .4rem;border-radius:12px;background:linear-gradient(135deg,#ffd56b,#e59c1e);color:#261602;font-weight:800;font-size:.88rem;box-shadow:0 3px 0 var(--gold-d)}
+.mid{display:flex;flex-direction:column;gap:.8vh;min-height:0;text-align:center}
+.banner{font-size:1.5rem;font-weight:900;padding:.55rem .7rem;border-radius:18px;background:var(--c,var(--gold));color:#090d1a;border:2px solid rgba(255,255,255,.5)}
+.sudden-tag{display:inline-block;margin-left:.45rem;padding:.12rem .55rem;border-radius:99px;background:#0f1426;color:#ff6a2b;font-size:.78rem;vertical-align:middle;font-weight:900}
+.chamber{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:.65rem}
+.chips{display:flex;justify-content:center;gap:.45rem;min-height:2.4rem;flex-wrap:wrap;margin-top:.35rem}
+.chip{width:2.35rem;height:2.35rem;border-radius:50%;display:grid;place-items:center;font-size:1.25rem;background:radial-gradient(#34416d,#18203d);border:2px solid var(--gold);color:#fff;font-weight:800}
+.log{flex:1;min-height:0;overflow:hidden;text-align:left;background:#11172d;border:2px solid var(--line);border-radius:14px;padding:.5rem .7rem;font-size:.9rem;display:flex;flex-direction:column;gap:.2rem}
+.log div:first-child{color:var(--gold);font-weight:800}
+.cards{display:flex;gap:.3rem;flex-wrap:wrap;justify-content:center}
+.cd{min-width:2.15rem;height:2.75rem;border-radius:8px;background:#f7f4e8;color:#141a2b;font-weight:900;font-size:1.25rem;display:grid;place-items:center;border:2px solid var(--gold)}
+.cd.hid{background:linear-gradient(145deg,#4f367a,#2a1b47);color:var(--gold);border-color:#9e78e6}
+.sum{text-align:center;font-size:1.3rem;font-weight:900;color:var(--gold)}
+#board{display:none;gap:.35rem;flex:3;min-height:0;--n:5}
+.tile{border-radius:12px;border:2px solid #415182;display:grid;place-items:center;position:relative;font-size:calc(min(50vh,34vw)/var(--n)*.52);font-weight:900;background:linear-gradient(145deg,#2a355e,#1a2240);color:var(--ink)}
+.tile.hid::before{content:'✦';opacity:.35;font-size:.7em;color:var(--a)}
+.tile.op{background:#111629;border-color:#263052}
+.tile.mon{background:radial-gradient(#7d1e2b,#380a11);border-color:#ff4d79}
+.tile.tre{background:radial-gradient(#7a5c14,#332506);border-color:var(--gold)}
+.tile b.m{color:#ff5c7c}.tile i.t{position:absolute;right:.18em;bottom:.05em;font-size:.48em;color:var(--gold);font-style:normal}
+
+/* ---------- Race Game V5 (Classroom-Ready High Visibility) ---------- */
+#raceGame{display:none;height:100%;padding:1vh 1.2vw;flex-direction:column;gap:.8vh;overflow:hidden;color:#233526}
+.race-head{
+  display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;
+  background:#fffdf6;border:3px solid #7fb77e;border-radius:18px;padding:.45rem .9rem;
+  box-shadow:0 5px 15px rgba(56,102,65,.14)
+}
+.race-title{font-weight:900;font-size:1.25rem;color:#256634}
+.race-players{display:flex;gap:.5rem;flex-wrap:wrap;flex:1;justify-content:center}
+.rpl{
+  padding:.42rem .8rem;border-radius:14px;border:2.5px solid #cbe0c5;background:#f4faf1;
+  color:#2b422f;font-size:1rem;display:flex;flex-direction:column;gap:.24rem;min-width:8.2rem;opacity:.82;transition:.2s
+}
+.rpl-top{display:flex;align-items:center;gap:.35rem;font-weight:900}
+.rpl-st{display:flex;align-items:center;gap:.2rem;flex-wrap:wrap;min-height:1.15rem}
+.tk-dot{
+  width:1.45rem;height:1.45rem;border-radius:50%;display:inline-grid;place-items:center;
+  font-size:.85rem;font-weight:900;color:#fff;border:1.5px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.3)
+}
+.end-tag{font-size:.68rem;font-weight:900;padding:.05rem .35rem;border-radius:99px;background:#263829;color:#fff}
+.rpl.on{
+  opacity:1;border-color:#fff;background:var(--pc,#43aa8b);color:#fff;
+  transform:scale(1.06);box-shadow:0 5px 14px rgba(0,0,0,.2)
+}
+.rpl.on .end-tag{background:rgba(255,255,255,.28)}
+.race-back{padding:.42rem .9rem;border-radius:12px;background:#e8f3e4;border:2px solid #8bbd89;color:#2b5732;font-weight:800}
+
+.race-turn-banner{
+  font-size:1.38rem;font-weight:900;padding:.5rem .9rem;border-radius:16px;
+  background:var(--c,#43aa8b);color:#fff;text-align:center;
+  border:3px solid #fff;box-shadow:0 5px 14px rgba(0,0,0,.16)
+}
+.race-main{display:grid;grid-template-columns:1.52fr 1fr;gap:.9vw;flex:1;min-height:0}
+.track-wrap{
+  background:#fffdf6;border:3px solid #85b884;border-radius:20px;
+  padding:.75rem;display:flex;flex-direction:column;gap:.5rem;justify-content:center;
+  box-shadow:0 8px 22px rgba(56,102,65,.14);min-height:0;overflow:auto
+}
+
+/* Snail Grid Track (Exact Cell Alignment) */
+.snail-row{display:flex;align-items:center;gap:.35rem}
+.snail-name{
+  width:4.4rem;flex:none;padding:.35rem .25rem;border-radius:10px;
+  background:var(--rc);color:#fff;font-weight:900;font-size:.88rem;text-align:center;
+  border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.2)
+}
+.snail-grid{display:grid;flex:1;gap:.2rem}
+.s-cell{
+  height:3.25rem;border-radius:8px;background:#8dc97b;border:1.5px solid #59964e;
+  display:grid;place-items:center;position:relative;font-size:.65rem;color:#3d6b34;font-weight:800
+}
+.s-cell:nth-child(even){background:#7ebb6d}
+.s-cell.fin{background:#ffe599;border-color:#d99a1e}
+.s-cell .sn-tok{
+  width:2.5rem;height:2.5rem;border-radius:50%;background:var(--rc);
+  border:3px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.32);
+  display:grid;place-items:center;font-size:1.55rem;z-index:2
+}
+.s-cell .sn-num{position:absolute;bottom:1px;right:3px;font-size:.58rem;opacity:.7}
+
+/* Camel Fixed-Size Uniform Grid (Enlarged Camels, Fits 5 Stacked Cleanly) */
+.camel-grid{display:grid;grid-template-columns:repeat(8,1fr);grid-auto-rows:1fr;gap:.42rem;flex:1;min-height:0}
+.c-cell{
+  height:100%;min-height:10.6rem;border-radius:14px;background:#f7e9c6;border:2.5px solid #d4b475;
+  display:flex;flex-direction:column-reverse;align-items:center;justify-content:flex-start;
+  position:relative;padding:.25rem .12rem 1.05rem;gap:.16rem;overflow:hidden
+}
+.c-cell.fin{background:#ffe599;border-color:#d99a1e}
+.c-num{position:absolute;bottom:2px;right:6px;font-size:.82rem;color:#7a6030;font-weight:900}
+.c-tok-badge{
+  width:3.85rem;height:1.78rem;border-radius:99px;background:var(--rc);
+  border:2.5px solid #fff;box-shadow:0 3px 6px rgba(0,0,0,.3);
+  display:flex;align-items:center;justify-content:center;font-size:1.38rem;line-height:1;flex:none
+}
+
+.race-side{display:flex;flex-direction:column;gap:.6rem;min-height:0}
+.r-card{background:#fffdf6;border:3px solid #96c79a;border-radius:18px;padding:.65rem .8rem;box-shadow:0 5px 15px rgba(56,102,65,.12)}
+.r-card h4{color:#266b38;margin-bottom:.38rem;font-size:1.05rem;font-weight:900}
+.bet-grid{display:flex;flex-direction:column;gap:.45rem}
+.bet-row{
+  display:grid;grid-template-columns:auto 3.3rem 1.2fr 1fr 1fr;align-items:center;gap:.35rem;
+  background:#f4faf1;border:2px solid #cbe0c5;border-radius:12px;padding:.3rem .4rem
+}
+.r-dot{width:1.05rem;height:1.05rem;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.bet-row span.cname{font-weight:900;font-size:.95rem;color:#233326}
+.b-btn{padding:.48rem .35rem;border-radius:10px;font-size:.92rem;font-weight:900;border:2px solid transparent}
+.b-btn.leg{background:#ffe899;border-color:#d9a01c;color:#5c3f00}
+.b-btn.win{background:#ccf5de;border-color:#2c9e64;color:#0e522f}
+.b-btn.los{background:#ffd6dc;border-color:#d94e61;color:#731926}
+.r-roll{
+  width:100%;padding:1rem;border-radius:16px;font-size:1.32rem;font-weight:900;
+  background:linear-gradient(180deg,#52b788,#2d6a4f);color:#fff;
+  border:2px solid #b7e4c7;box-shadow:0 5px 0 #1b4332
+}
+#raceLog{
+  flex:none;height:11.8rem;overflow-y:auto;text-align:left;
+  background:#f4faf1;border:3px solid #7fb77e;border-radius:16px;
+  padding:.65rem .85rem;font-size:1.12rem;line-height:1.38;color:#223825;display:flex;flex-direction:column;gap:.3rem
+}
+#raceLog div:first-child{color:#186631;font-weight:900;font-size:1.2rem}
+#raceLog div{border-bottom:1.5px solid #d5e8d1;padding-bottom:.2rem}
+.dice-status{display:flex;flex-direction:column;gap:.32rem;margin-bottom:.55rem;background:#f4faf1;border:2px solid #cbe0c5;border-radius:12px;padding:.45rem .55rem;font-size:.9rem}
+.ds-row{display:flex;align-items:center;gap:.3rem;flex-wrap:wrap}
+.ds-row b{color:#266b38;min-width:3.6rem;font-size:.88rem}
+.d-chip{display:inline-flex;align-items:center;gap:.22rem;padding:.16rem .45rem;border-radius:99px;font-weight:900;font-size:.84rem;color:#fff;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.22)}
+.d-chip.used{opacity:.38;filter:grayscale(.75);text-decoration:line-through;border-color:#999}
+#legOv .box{max-width:34rem;width:92%;background:#fffdf6;border:4px solid #52b788;color:#233526;box-shadow:0 16px 40px rgba(0,0,0,.35)}
+#legOv h2{color:#1b6633;font-size:2rem;margin-bottom:.35rem}
+.leg-rank{font-size:1.32rem;font-weight:900;margin:.6rem 0;padding:.55rem .8rem;background:#eef9ec;border:2px solid #96c79a;border-radius:14px}
+.leg-list{display:flex;flex-direction:column;gap:.4rem;margin:.7rem 0 1.2rem;text-align:left}
+.leg-row{display:flex;justify-content:space-between;align-items:center;padding:.45rem .75rem;background:#f4faf1;border:2px solid #cbe0c5;border-radius:12px;font-size:1.12rem;font-weight:800}
+.leg-delta.pos{color:#187a38}.leg-delta.neg{color:#c92a2a}.leg-delta.zero{color:#5c6b5e}
+
+#gear{position:fixed;top:.6rem;right:.6rem;z-index:30;width:2.5rem;height:2.5rem;border-radius:50%;background:var(--card);border:2px solid var(--line);font-size:1.2rem}
+#gm{position:fixed;top:3.5rem;right:.6rem;z-index:30;width:19rem;background:var(--card);border:2px solid var(--gold);border-radius:16px;padding:.9rem;display:none;flex-direction:column;gap:.5rem}
+#gm.show{display:flex}
+#gm .r{display:flex;gap:.35rem;align-items:center}#gm .r span{flex:1;font-weight:700}
+#gm button{padding:.45rem .65rem;border-radius:10px;background:#222c4f;border:1px solid var(--line);font-weight:800}
+
+.ov{position:fixed;inset:0;z-index:40;display:none;place-items:center;background:rgba(8,12,26,.84);text-align:center}
+.ov.show{display:grid}
+.ov .box{background:var(--card);border:3px solid var(--gold);border-radius:24px;padding:2rem 3rem;color:var(--ink)}
+.ov .n{font-size:4.8rem;font-weight:900;margin:.5rem 0}
+.ov .fire{color:var(--fire)}.ov .mist{color:var(--mist)}
+#toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:45;padding:1.1rem 2rem;border-radius:18px;background:#141b33;border:3px solid var(--gold);font-size:1.65rem;font-weight:900;opacity:0;pointer-events:none;transition:.2s;color:#fff}
+#toast.show{opacity:1}
+.conf{position:fixed;top:-3rem;font-size:2rem;animation:fall linear forwards;z-index:41;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+
+/* Rules Button & Modal */
+.rules-btn{
+  padding:.62rem 1.3rem;border-radius:14px;font-size:1.05rem;font-weight:900;
+  background:var(--card2);color:var(--gold);border:2px solid var(--gold);
+  box-shadow:0 4px 0 rgba(0,0,0,.35)
+}
+body.theme-garden .rules-btn{background:#fffdf6;color:#266b38;border-color:#52b788;box-shadow:0 4px 0 #96c79a}
+.setup-actions{display:flex;justify-content:center;align-items:center;gap:.8rem;flex-wrap:wrap;margin-top:.3rem}
+#ruleBtnTop{position:fixed;top:.6rem;right:3.55rem;z-index:30;padding:.38rem .75rem;border-radius:99px;background:var(--card);border:2px solid var(--gold);color:var(--gold);font-weight:900;font-size:.9rem;display:none}
+#rulesOv .box{max-width:44rem;width:94%;max-height:88vh;overflow-y:auto;text-align:left;background:var(--card);border:3px solid var(--gold);color:var(--ink);padding:1.4rem 1.7rem}
+body.theme-garden #rulesOv .box{background:#fffdf6;border-color:#52b788;color:#233526}
+#rulesOv h2{font-size:1.85rem;color:var(--gold);margin-bottom:.6rem;text-align:center}
+body.theme-garden #rulesOv h2{color:#1b6633}
+.rules-body{font-size:1.02rem;line-height:1.6;margin-bottom:1.2rem;display:flex;flex-direction:column;gap:.48rem}
+.rules-body div{padding:.42rem .7rem;border-radius:10px;background:rgba(255,255,255,.06);border-left:4px solid var(--gold)}
+.rules-sec{font-weight:900;color:var(--gold);margin-top:.35rem;font-size:1.08rem;padding:.1rem 0 !important;background:none !important;border-left:none !important}
+body.theme-garden .rules-sec{color:#1b6633}
+body.theme-garden .rules-body div{background:#eef9ec;border-left-color:#52b788}
+@media (max-width:860px){
+  html,body{overflow:auto}
+  #game{height:auto;grid-template-columns:1fr}
+  .gcards{grid-template-columns:1fr}
+  .race-main{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div id="flash"></div>
+<div id="skillFx"><div style="text-align:center"><div class="sfx-badge" id="sfxI"></div><div class="sfx-text" id="sfxT"></div></div></div>
+<div id="toast"></div>
+
+<section id="setup">
+  <h1 class="serif">⚔️ 公會派對五合一</h1>
+  <p class="sub">V9.16｜公會戰爭嵌入版（支援 postMessage 橋接・競速預設 2 真人 + 1 AI）</p>
+
+  <div class="mode-tabs" id="modeTabs">
+    <button class="mtab active" data-m="20" onclick="pickMode('20')">🔫 魔導輪盤</button>
+    <button class="mtab" data-m="21" onclick="pickMode('21')">🃏 二十一點</button>
+    <button class="mtab" data-m="22" onclick="pickMode('22')">🗺️ 魔窟探險</button>
+    <button class="mtab" data-m="snail" onclick="pickMode('snail')">🐌 蝸牛大賽</button>
+    <button class="mtab" data-m="camel" onclick="pickMode('camel')">🐫 駱駝大賽</button>
+  </div>
+
+  <div class="top-bar" id="duelBar">
+    <label>雙方初始血量 <input type="number" id="quickHp" min="1" max="15" value="4" oninput="syncHp(this.value)"></label>
+    <label>公會 B <select id="opp"><option value="0">真人公會</option><option value="1">AI 魔王</option></select></label>
+    <label>AI 強度 <select id="lvl"><option value="0">保守</option><option value="1" selected>均衡</option><option value="2">激進</option><option value="3">開掛讀牌</option></select></label>
+  </div>
+
+  <details class="teacher-box">
+    <summary>🔧 教師設定（全部五款遊戲後台參數整合於此）</summary>
+    <div class="t-grid">
+      <div class="t-sec">
+        <h4>⚔️ 對決通用 & 商店單價</h4>
+        <div class="t-row"><span>公會 A 血量 / 每輪道具 / 傷害×</span><span><input type="number" id="hp0" min="1" value="4"> <input type="number" id="it0" min="0" placeholder="自動"> <input type="number" id="dm0" min="0.5" step="0.5" value="1"></span></div>
+        <div class="t-row"><span>公會 B 血量 / 每輪道具 / 傷害×</span><span><input type="number" id="hp1" min="1" value="4"> <input type="number" id="it1" min="0" placeholder="自動"> <input type="number" id="dm1" min="0.5" step="0.5" value="1"></span></div>
+        <div class="t-row"><span>水晶 / 硬幣 / 補給箱單價</span><span><input type="number" id="c0" min="0" value="5"> <input type="number" id="c1" min="0" value="5"> <input type="number" id="c2" min="0" value="5"></span></div>
+      </div>
+      <div class="t-sec">
+        <h4>🔫 魔導輪盤｜終局制度</h4>
+        <div class="t-row"><label><input type="checkbox" id="sd20" checked> 啟用終局增傷</label><label><input type="checkbox" id="sd20it" checked> 終局道具偏進攻</label></div>
+        <div class="t-row"><span>超過第幾輪觸發</span><input type="number" id="sd20r" min="1" value="3"></div>
+        <div class="t-row"><span>每多 1 輪額外傷害</span><input type="number" id="sd20d" min="1" value="1"></div>
+      </div>
+      <div class="t-sec">
+        <h4>🃏 二十一點｜終局制度</h4>
+        <div class="t-row"><label><input type="checkbox" id="sd21" checked> 啟用終局加注</label><label><input type="checkbox" id="sd21it" checked> 終局道具偏進攻</label></div>
+        <div class="t-row"><span>超過第幾局觸發</span><input type="number" id="sd21r" min="1" value="3"></div>
+        <div class="t-row"><span>每多 1 局額外賭注</span><input type="number" id="sd21d" min="1" value="1"></div>
+      </div>
+      <div class="t-sec">
+        <h4>🗺️ 魔窟探險設定</h4>
+        <div class="t-row"><span>列 × 欄</span><span><input type="number" id="gr" min="2" max="12" value="5"> × <input type="number" id="gc" min="2" max="12" value="5"></span></div>
+        <div class="t-row"><span>魔物 / 寶物 / 最大金幣</span><span><input type="number" id="gm" min="1" value="6"> <input type="number" id="gt" min="0" value="5"> <input type="number" id="gv" min="1" value="3"></span></div>
+        <div class="t-row"><span>數字顯示</span><select id="gn"><option value="std">標準</option><option value="simple">簡單（只顯魔物）</option><option value="hell">地獄（合併總數）</option></select></div>
+        <div class="t-row"><label><input type="checkbox" id="gEndNoMon" checked> 剩餘皆魔物時立即結算</label></div>
+      </div>
+      <div class="t-sec">
+        <h4>🐌🐫 蝸牛 / 駱駝大賽設定</h4>
+        <div class="t-row"><span>遊玩人數（2~5 人）</span><input type="number" id="rcN" min="2" max="5" value="3" onchange="renderRacePlayers()"></div>
+        <div class="t-row"><span>賽道長度（格數）</span><input type="number" id="rcLen" min="10" max="20" value="16"></div>
+        <div class="t-row"><span>擲骰獎勵金幣</span><input type="number" id="rcRoll" min="1" max="5" value="1"></div>
+      </div>
+    </div>
+  </details>
+
+  <div class="gcards" id="duelCards">
+    <div class="gcard A"><label>公會名稱 <input type="text" id="n0" value="公會 A" maxlength="12"></label><label>可用點數 <input type="number" id="p0" min="0" value="10"></label><div class="shop" id="shop0"></div><div class="left" id="left0"></div></div>
+    <div class="gcard B"><label>公會名稱 <input type="text" id="n1" value="公會 B" maxlength="12"></label><label>可用點數 <input type="number" id="p1" min="0" value="10"></label><div class="shop" id="shop1"></div><div class="left" id="left1"></div></div>
+  </div>
+
+  <div id="raceSetup">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem">
+      <h3>🏁 參賽玩家設定（陽光花園競速主題）</h3>
+      <span style="font-size:.9rem;color:#3d5c40">可於上方「教師設定」調整總人數 (2~5) 與賽道格數</span>
+    </div>
+    <div class="rp-list" id="rpList"></div>
+  </div>
+
+  <div class="setup-actions"><button class="rules-btn" onclick="openRules()">📖 本遊戲規則</button><button class="big" style="margin-top:0" onclick="launch()">開始遊戲！</button></div>
+</section>
+
+<section id="game">
+  <div class="panel A" id="pn0"></div>
+  <div class="mid">
+    <div class="banner" id="banner"></div>
+    <div class="chamber" id="chm"><div class="serif" id="rinfo" style="font-weight:800"></div><div class="chips" id="chips"></div><div class="hist" id="hist"></div></div>
+    <div id="board"></div>
+    <div class="log" id="log"></div>
+  </div>
+  <div class="panel B" id="pn1"></div>
+</section>
+
+<section id="raceGame">
+  <div class="race-head">
+    <div class="race-title" id="raceTitle"></div>
+    <div class="race-players" id="racePlayers"></div>
+    <div style="display:flex;gap:.4rem;align-items:center"><button class="race-back" onclick="openRules(R?.type)">📖 規則</button><button class="race-back" onclick="toSetup()">回大廳</button></div>
+  </div>
+  <div id="raceTurnBanner" class="race-turn-banner"></div>
+  <div class="race-main">
+    <div class="track-wrap" id="trackWrap"></div>
+    <div class="race-side">
+      <div class="r-card">
+        <h4>🎲 行動：推進賽事</h4>
+        <div id="raceDiceInfo" style="font-size:.95rem;color:#3e5c42;margin-bottom:.38rem;font-weight:800"></div>
+        <div class="dice-status" id="raceDiceStatus"></div>
+        <button class="r-roll" id="btnRaceRoll" onclick="raceRoll()">🎲 擲骰前進（+1 金幣）</button>
+      </div>
+      <div class="r-card" style="flex:1;overflow:auto">
+        <h4>🎟️ 下注（分段 5/3/2 金幣｜總冠/墊底秘密押注）</h4>
+        <div class="bet-grid" id="betGrid"></div>
+      </div>
+      <div id="raceLog"></div>
+    </div>
+  </div>
+</section>
+
+<button id="ruleBtnTop" onclick="openRules(S?.g)">📖 規則</button><button id="gear" onclick="gmToggle()" style="display:none">⚙️</button>
+<div id="gm"><h3>⚙️ 老師控制台</h3><div class="r"><span id="gmA"></span><button onclick="gmHp(0,1)">+1</button><button onclick="gmHp(0,-1)">−1</button></div><div class="r"><span id="gmB"></span><button onclick="gmHp(1,1)">+1</button><button onclick="gmHp(1,-1)">−1</button></div><button onclick="gmReload()">重裝填 / 重開本局</button><button onclick="gmSwitch()">強制切換回合</button><button onclick="toSetup()">返回主畫面</button><button id="muteBtn" onclick="toggleMute()">🔊 音效：開啟</button></div>
+<div class="ov" id="ov"><div class="box"><div class="serif" id="ovT" style="font-size:1.8rem"></div><div class="n" id="ovN"></div><div id="ovS" style="font-size:1.3rem;color:var(--dim)"></div></div></div>
+<div class="ov" id="legOv"><div class="box"><h2 class="serif" id="legOvT"></h2><div class="leg-rank" id="legOvR"></div><div class="leg-list" id="legOvL"></div><button class="big" style="background:linear-gradient(180deg,#52b788,#2d6a4f);color:#fff;border-color:#b7e4c7;box-shadow:0 5px 0 #1b4332" onclick="closeLegModal()">繼續下一分段 ▶</button></div></div>
+<div class="ov" id="rulesOv" onclick="if(event.target===this)closeRules()"><div class="box"><h2 class="serif" id="rulesT"></h2><div class="rules-body" id="rulesB"></div><div style="text-align:center"><button class="big" style="padding:.6rem 2rem;font-size:1.15rem;margin-top:0" onclick="closeRules()">知道了！</button></div></div></div>
+<div class="ov" id="win"><div class="box"><h1 class="serif" style="font-size:3rem;color:var(--gold)">🏆 勝利！</h1><p id="winT" style="font-size:1.6rem;margin:1rem 0 1.5rem;font-weight:800"></p><button class="big" onclick="toSetup()">回到主畫面</button></div></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const rnd=m=>Math.floor(Math.random()*m);
+
+let curMode='20',S=null,R=null,muted=false,ac=null,confirmTimer=null,toastTimer=null,sfxTimer=null;
+const buy=[{crystal:0,coin:0,box:0},{crystal:0,coin:0,box:0}];
+const ITEMS={glass:{i:'🔍',n:'真視水晶',d:'偷看第一發子彈'},saw:{i:'⚡',n:'超載核心',d:'下一發傷害 ×2'},potion:{i:'🧪',n:'治療藥水',d:'回復 1 滴血'},freeze:{i:'❄️',n:'冰凍術',d:'對手跳過下回合'},rev:{i:'🔄',n:'元素轉換',d:'反轉當前子彈'},ward:{i:'🛡️',n:'魔法結界',d:'1回合內抵免1傷'}};
+const KEYS=Object.keys(ITEMS);
+const SHOP=[{k:'crystal',i:'❤️',n:'生命擴充水晶',d:'初始血量 +1（最多 3 個）',max:3},{k:'coin',i:'🪙',n:'命運先手硬幣',d:'必定先手（雙方都買則隨機）',max:1},{k:'box',i:'🎁',n:'戰術補給箱',d:'開戰多 1 個隨機道具',max:1}];
+
+function A(){if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac}
+function tone(f,d,type,v,to,delay){if(muted)return;try{const c=A(),o=c.createOscillator(),g=c.createGain(),s=c.currentTime+(delay||0);o.type=type||'sine';o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(v||.18,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(c.destination);o.start(s);o.stop(s+d+.03)}catch(e){}}
+function noise(d,v,fq,delay){if(muted)return;try{const c=A(),n=Math.floor(c.sampleRate*d),b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=b;f.type='lowpass';f.frequency.value=fq||1200;g.gain.value=v||.35;s.connect(f);f.connect(g);g.connect(c.destination);s.start(c.currentTime+(delay||0))}catch(e){}}
+const SFX={click:()=>tone(680,.06,'square',.08),load:()=>{for(let i=0;i<5;i++)tone(280+i*50,.05,'triangle',.12,0,i*.11)},shuffle:()=>{for(let i=0;i<6;i++)noise(.06,.12,2400,i*.06)},blank:()=>{tone(200,.05,'triangle',.2);tone(140,.08,'triangle',.18,0,.06)},boom:()=>{noise(.65,.65,800);tone(140,.45,'sawtooth',.38,32)},supply:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.22,'triangle',.16,0,i*.08)),win:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.3,'triangle',.2,0,i*.12)),bad:()=>tone(160,.18,'sawtooth',.12),freeze:()=>[1500,1100,800].forEach((f,i)=>tone(f,.22,'triangle',.16,f/2,i*.06)),shatter:()=>{noise(.35,.4,5000);tone(1400,.1,'square',.08)},heal:()=>{tone(420,.14,'sine',.22,980,0);tone(520,.12,'sine',.16,1180,.18);tone(640,.15,'sine',.12,1350,.34)},chain:()=>noise(.18,.28,4000),power:()=>tone(180,.45,'sawtooth',.22,920),shield:()=>{tone(520,.1,'triangle',.18);tone(880,.24,'triangle',.18,0,.08)},coin:()=>{tone(1100,.07,'square',.1);tone(1560,.2,'square',.1,0,.07)},dice:()=>{tone(420,.06,'square',.1);tone(560,.06,'square',.1,0,.07);tone(720,.09,'triangle',.14,0,.14)}};
+function toggleMute(){muted=!muted;$('#muteBtn').textContent=muted?'🔇 音效：已靜音':'🔊 音效：開啟';if(!muted)SFX.click()}
+
+function showSkillFx(icon,text,color){
+  const b=$('#sfxI');b.textContent=icon;b.style.background=color||'#f5b841';
+  $('#sfxT').textContent=text;
+  const el=$('#skillFx');el.classList.remove('show');void el.offsetWidth;el.classList.add('show');
+  clearTimeout(sfxTimer);sfxTimer=setTimeout(()=>el.classList.remove('show'),1250);
+}
+function burstFx(el,cls,ms=850){
+  if(!el)return;
+  el.classList.remove(cls);
+  void el.offsetWidth;
+  el.classList.add(cls);
+  setTimeout(()=>el.classList.remove(cls),ms);
+}
+
+/* Switch theme IMMEDIATELY on the Lobby tabs! */
+function pickMode(m){
+  SFX.click();curMode=m;
+  document.querySelectorAll('.mtab').forEach(b=>b.classList.toggle('active',b.dataset.m===m));
+  const isRace=m==='snail'||m==='camel';
+  document.body.classList.toggle('theme-garden',isRace);
+  $('#duelBar').style.display=isRace?'none':'flex';
+  $('#duelCards').style.display=isRace?'none':'grid';
+  $('#raceSetup').style.display=isRace?'flex':'none';
+  if(isRace)renderRacePlayers();
+}
+function syncHp(v){$('#hp0').value=v;$('#hp1').value=v}
+function pts(g){return Math.max(0,parseInt($('#p'+g).value)||0)}
+function cost(k){return Math.max(0,parseInt($('#c'+['crystal','coin','box'].indexOf(k)).value)||0)}
+function spent(g){return SHOP.reduce((s,x)=>s+buy[g][x.k]*cost(x.k),0)}
+function renderShop(){
+  for(let g=0;g<2;g++){
+    const rest=pts(g)-spent(g);
+    $('#shop'+g).innerHTML=SHOP.map(x=>`<div class="row"><div class="t"><b>${x.i} ${x.n}（${cost(x.k)} 點）</b><small>${x.d}</small></div>
+      <button class="sq" onclick="shop(${g},'${x.k}',-1)" ${buy[g][x.k]<=0?'disabled':''}>−</button><span class="q">${buy[g][x.k]}</span>
+      <button class="sq" onclick="shop(${g},'${x.k}',1)" ${(buy[g][x.k]>=x.max||rest<cost(x.k))?'disabled':''}>＋</button></div>`).join('');
+    $('#left'+g).textContent='剩餘點數：'+rest;
+  }
+}
+function shop(g,k,d){SFX.click();buy[g][k]+=d;renderShop()}
+['p0','p1','c0','c1','c2'].forEach(id=>document.addEventListener('input',e=>{if(e.target.id===id)renderShop()}));
+
+const RP_COLORS=['#219ebc','#e63946','#f4a261','#2a9d8f','#7b2cbf'];
+let raceP=[
+  {n:'玩家 1',ai:false,lvl:1},
+  {n:'AI 蝸寶',ai:true,lvl:1},
+  {n:'AI 露露',ai:true,lvl:2},
+  {n:'AI 荼蘼',ai:false,lvl:1},
+  {n:'AI 圖鈴',ai:true,lvl:3}
+];
+const RACE_AI_LABELS=['保守','均衡','激進','開掛'];
+function renderRacePlayers(){
+  const cnt=Math.min(5,Math.max(2,parseInt($('#rcN').value)||3));$('#rcN').value=cnt;
+  $('#rpList').innerHTML=Array.from({length:cnt},(_,i)=>`<div class="rp-item"><span class="rp-dot" style="background:${RP_COLORS[i]}"></span><input type="text" value="${esc(raceP[i].n)}" onchange="raceP[${i}].n=this.value.trim()||'玩家${i+1}'"><select onchange="raceP[${i}].ai=this.value==='1';renderRacePlayers()"><option value="0" ${!raceP[i].ai?'selected':''}>真人</option><option value="1" ${raceP[i].ai?'selected':''}>AI</option></select>${raceP[i].ai?`<select onchange="raceP[${i}].lvl=+this.value" title="AI 強度">${RACE_AI_LABELS.map((lb,k)=>`<option value="${k}" ${raceP[i].lvl===k?'selected':''}>${lb}</option>`).join('')}</select>`:''}</div>`).join('');
+}
+function toSetup(){
+  $('#win').classList.remove('show');$('#legOv').classList.remove('show');$('#game').style.display='none';$('#raceGame').style.display='none';
+  $('#setup').style.display='flex';$('#gear').style.display='none';$('#ruleBtnTop').style.display='none';$('#gm').classList.remove('show');
+  buy.forEach(b=>{b.crystal=b.coin=b.box=0});S=null;R=null;pickMode(curMode);renderShop();
+}
+function launch(){A();SFX.click();if(curMode==='snail'||curMode==='camel')startRace(curMode);else startGame(curMode)}
+
+const n=p=>esc(S.names[p]);
+function startGame(mode){
+  document.body.classList.remove('theme-garden');
+  const names=[0,1].map(g=>($('#n'+g).value.trim()||('公會 '+'AB'[g])));
+  const num=(id,d)=>{const v=parseFloat($(id).value);return isNaN(v)||v<0?d:v};
+  const ai=$('#opp').value==='1';if(ai&&names[1]==='公會 B')names[1]='魔王';
+  const cfg={hp:[0,1].map(g=>Math.max(1,Math.round(num('#hp'+g,4)))),items:[0,1].map(g=>{const raw=$(`#it${g}`).value;return raw===''?(mode==='21'?1:2):Math.max(0,Math.round(+raw))}),dmg:[0,1].map(g=>num('#dm'+g,1)),sd20:{on:$('#sd20').checked,it:$('#sd20it').checked,r:Math.max(1,Math.round(num('#sd20r',3))),d:Math.max(1,Math.round(num('#sd20d',1)))},sd21:{on:$('#sd21').checked,it:$('#sd21it').checked,r:Math.max(1,Math.round(num('#sd21r',3))),d:Math.max(1,Math.round(num('#sd21d',1)))},R:Math.min(12,Math.max(2,Math.round(num('#gr',5)))),C:Math.min(12,Math.max(2,Math.round(num('#gc',5)))),V:Math.max(1,Math.round(num('#gv',3))),nm:$('#gn').value,M:Math.max(1,Math.round(num('#gm',6))),T:Math.max(0,Math.round(num('#gt',5))),endNoMon:$('#gEndNoMon').checked};
+  const cap=cfg.R*cfg.C-2;if(cfg.M+cfg.T>cap){cfg.M=Math.min(cfg.M,Math.max(1,cap-cfg.T));cfg.T=Math.min(cfg.T,cap-cfg.M)}
+  const hp=[0,1].map(g=>cfg.hp[g]+buy[g].crystal);
+  const first=buy[0].coin&&!buy[1].coin?0:buy[1].coin&&!buy[0].coin?1:rnd(2);
+  S={names,hp,max:hp.slice(),items:[[],[]],mag:[],orig:{l:0,b:0},fired:[],turn:first,saw:false,frozen:[false,false],lastFroze:[false,false],usedFreeze:false,lock:true,over:false,round:0,confirm:-1,logs:[],g:mode,ai,lvl:+$('#lvl').value,cfg,sh:[0,0],healFx:[false,false],thaw:-1,carry:0,busy:false,aiPeek:null};
+  $('#setup').style.display='none';$('#game').style.display='grid';$('#gear').style.display='block';$('#ruleBtnTop').style.display='block';
+  $('#chm').style.display=mode==='22'?'none':'';$('#board').style.display=mode==='22'?'grid':'none';
+  log(`⚔️ 對決開始！${n(first)} 先手`);for(let g=0;g<2;g++)if(buy[g].box)giveItem(g,true);
+  if(mode==='21'){start21();return}if(mode==='22'){start22();return}reload();
+}
+function log(m){S.logs.unshift(m);if(S.logs.length>12)S.logs.pop();const l=$('#log');if(l)l.innerHTML=S.logs.map(x=>`<div>${x}</div>`).join('')}
+function giveItem(p,quiet){
+  if(S.items[p].length>=6)return false;
+  const K=S.g==='21'?K21:S.g==='22'?K22:KEYS;
+  const isSD20=S.g==='20'&&S.cfg.sd20.on&&S.cfg.sd20.it&&S.round>S.cfg.sd20.r;
+  const isSD21=S.g==='21'&&S.cfg.sd21.on&&S.cfg.sd21.it&&S.round>S.cfg.sd21.r;
+  const weights=K.map(k=>{
+    let w=1;
+    // 21點：指定目標牌 (t17/t24) 基礎權重略低，避免抽滿手
+    if(S.g==='21'&&(k==='t17'||k==='t24'))w=0.65;
+    // 終局進攻權重調整
+    if(isSD20){
+      if(k==='saw')w=2.8;
+      else if(k==='freeze'||k==='rev')w=1.8;
+      else if(k==='potion'||k==='ward')w=0.35;
+    }else if(isSD21){
+      if(k==='bet'||k==='force')w=2.5;
+      else if(k==='shield')w=0.4;
+      else if(k==='t17'||k==='t24')w=0.35;
+    }
+    // 通用防連抽：手上已有相同道具時權重遞減
+    const owned=S.items[p].filter(x=>x===k).length;
+    if(owned>0){
+      if(S.g==='21'&&(k==='t17'||k==='t24')){
+        // 目標牌最多重複遞減更狠 (0.12 倍)，幾乎不會再抽到
+        w*=0.12;
+      }else{
+        w*=Math.pow(0.4,owned);
+      }
+    }
+    return Math.max(0.01,w);
+  });
+  const total=weights.reduce((a,b)=>a+b,0);
+  let r=Math.random()*total,k=K[K.length-1];
+  for(let i=0;i<K.length;i++){r-=weights[i];if(r<=0){k=K[i];break}}
+  S.items[p].push(k);
+  if(!quiet)log(`🎁 ${n(p)} 獲得 ${IT(k).i}${IT(k).n}`);
+  return k;
+}
+function sdBonus20(){const sd=S.cfg.sd20;return sd.on&&S.round>sd.r?(S.round-sd.r)*sd.d:0}
+function sdBonus21(){const sd=S.cfg.sd21;return sd.on&&S.round>sd.r?(S.round-sd.r)*sd.d:0}
+async function reload(){S.lock=true;S.round++;const total=3+rnd(4),l=1+rnd(total-1),b=total-l;S.orig={l,b};S.fired=[];S.mag=[...Array(l).fill('L'),...Array(b).fill('B')];render();$('#ovT').textContent=`第 ${S.round} 輪裝填：共 ${total} 發`;$('#ovN').innerHTML=`<span class="fire">🔥 ${l}</span>　<span class="mist">💨 ${b}</span>`;$('#ovS').textContent='烈焰爆裂彈 ／ 迷霧啞彈';$('#ov').classList.add('show');SFX.load();await wait(2000);for(let i=S.mag.length-1;i>0;i--){const j=rnd(i+1);[S.mag[i],S.mag[j]]=[S.mag[j],S.mag[i]]}$('#ov').classList.remove('show');for(let p=0;p<2;p++)for(let i=0;i<S.cfg.items[p];i++)giveItem(p,true);SFX.supply();S.lock=false;render()}
+async function fire(self){
+  if(!S||S.lock||S.over)return;
+  S.lock=true;const p=S.turn,t=self?p:1-p;
+  SFX.click();
+  const aimIcon=self?'🌀':'🎯';
+  const aimColor=self?'#38bdf8':(p===0?'var(--a)':'var(--b)');
+  showSkillFx(aimIcon,`${n(p)} 對 ${n(t)} 開槍！`,aimColor);
+  log(`${aimIcon} ${n(p)} 對 ${n(t)} 開槍…`);
+  await wait(1100);
+  const b=S.mag.shift();S.fired.push(b);S.aiPeek=null;let extra=false;
+  if(b==='L'){
+    const raw=Math.max(1,Math.round((S.saw?2:1)*S.cfg.dmg[p]))+sdBonus20();
+    S.saw=false;let d=raw;
+   let broke=false;
+    if(S.sh[t]>0){S.sh[t]=0;broke=true;d=Math.max(0,raw-1);SFX.shatter();burstFx($('#pn'+t),'fx-burst-ward',850)}
+    flash(broke?'#bae6fd':'#ff7034');
+    if(d>0){setTimeout(()=>SFX.boom(),broke?120:0);burstFx($('#game'),'shake',550)}
+    showSkillFx(broke?'🧊':'💥',broke?(d===0?'結界碎裂！完全抵免':`結界碎裂！僅受 ${d} 傷`):`爆裂彈 −${d} ❤️`,broke?'#7dd3fc':'#ff4d2e');
+
+    S.hp[t]=Math.max(0,S.hp[t]-d);log(`🔥 ${n(t)} 受到 ${d} 點傷害`);
+  }else{
+    S.saw=false;SFX.blank();showSkillFx('💨',self?'啞彈！再來一回合':'迷霧啞彈','#7fa1cc');if(self)extra=true
+  }
+  render();await wait(1150);if(S.hp[t]<=0){win(1-t);return}if(!extra)endTurn();if(S.mag.length===0){render();await reload()}S.lock=false;render()
+}
+function endTurn(){const p=S.turn,o=1-p;S.lastFroze[p]=S.usedFreeze;S.usedFreeze=false;S.saw=false;if(S.frozen[o]){S.frozen[o]=false;SFX.shatter();log(`❄️ ${n(o)} 被冰凍跳過！`)}else{S.turn=o;if(S.sh[o]>0)S.sh[o]=0}}
+
+function useItem(p,idx){
+  if(!S||S.lock||S.over||S.turn!==p)return;
+  if(S.g==='21')return use21(p,idx);
+  if(S.g==='22')return use22(p,idx);
+  const k=S.items[p][idx];if(!k)return;const o=1-p;
+  let fxColor='#f5b841';
+  if(k==='glass'){
+    const isLive=S.mag[0]==='L';
+    fxColor=isLive?'#ff6a2b':'#38bdf8';
+    burstFx($('#pn'+p),'fx-burst-scan',900);burstFx($('#chm'),'fx-burst-scan',900);
+    showSkillFx('🔍',isLive?'第一發：🔥 爆裂彈！':'第一發：💨 啞彈',fxColor);
+    log(`🔍 ${n(p)} 使用了真視水晶`);
+  }else if(k==='saw'){
+    S.saw=true;fxColor='#ff6a2b';flash('#ff6a2b');SFX.power();
+    log(`⚡ ${n(p)} 啟動超載核心！下一發傷害 ×2`);
+  }else if(k==='potion'){
+    S.hp[p]=Math.min(S.max[p],S.hp[p]+1);fxColor='#86efac';SFX.heal();
+    S.healFx[p]=true;
+    setTimeout(()=>{if(S&&S.healFx){S.healFx[p]=false;render()}},1650);
+    log(`🧪 ${n(p)} 喝下治療藥水，回復 1 滴血`);
+  }else if(k==='freeze'){
+    S.frozen[o]=true;S.usedFreeze=true;fxColor='#38bdf8';flash('#7ce8ff');SFX.freeze();
+    log(`❄️ ${n(p)} 冰凍了 ${n(o)}！`);
+  }else if(k==='ward'){
+    S.sh[p]=1;fxColor='#7dd3fc';SFX.shield();
+    burstFx($('#pn'+p),'fx-burst-ward',1000);
+    log(`🛡️ ${n(p)} 展開了魔法結界！`);
+  }else if(k==='rev'){
+    S.mag[0]=S.mag[0]==='L'?'B':'L';fxColor='#a855f7';SFX.shuffle();
+    burstFx($('#chm'),'fx-burst-rev',800);
+    log(`🔄 ${n(p)} 反轉了第一發子彈！`);
+  }
+  S.items[p].splice(idx,1);
+  if(k==='glass'||k==='rev')SFX.supply();
+  if(k!=='glass')showSkillFx(ITEMS[k].i,ITEMS[k].n,fxColor);
+  S.lock=true;render();
+  setTimeout(()=>{if(S&&!S.over){S.lock=false;render()}},1000)
+}
+function airdrop(p){if(!S||S.over||S.lock)return;const k=giveItem(p,true);SFX.supply();if(k)showSkillFx(IT(k).i,`空投：${IT(k).n}`,'#f5b841');render()}
+function win(w){S.over=true;S.lock=true;render();$('#winT').innerHTML=`🎉 ${n(w)} 獲勝！`;$('#win').classList.add('show');SFX.win();confetti();reportWarResult(w,S.g,S.ai)}
+function confetti(){for(let i=0;i<32;i++){const e=document.createElement('div');e.className='conf';e.textContent=['⚔️','🎉','✨','⭐','🏆'][rnd(5)];e.style.left=rnd(100)+'vw';e.style.animationDuration=(2+Math.random()*2.5)+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),5000)}}
+function flash(c){const f=$('#flash');f.style.background=c||'#fff';f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}
+function toast(h,ms){const t=$('#toast');t.innerHTML=h;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),ms)}
+function gmToggle(){$('#gm').classList.toggle('show');if(S){$('#gmA').innerHTML=n(0);$('#gmB').innerHTML=n(1)}}
+function gmHp(p,d){if(!S||S.over)return;S.hp[p]=Math.max(0,S.hp[p]+d);if(S.hp[p]>S.max[p])S.max[p]=S.hp[p];render();if(S.hp[p]<=0)win(1-p)}
+async function gmReload(){if(!S||S.over||S.lock)return;if(S.g==='21')return new21();if(S.g==='20'){S.mag=[];await reload()}}
+function gmSwitch(){if(!S||S.over||S.lock)return;S.turn=1-S.turn;render()}
+function render(){
+  if(!S)return;
+  if(S.g==='21')return render21();
+  if(S.g==='22')return render22();
+  const can=!S.lock&&!S.over;
+  for(let p=0;p<2;p++){
+    const isTurn=S.turn===p&&!S.over,hum=can&&isTurn&&!(S.ai&&p===1);
+    let h='';for(let i=0;i<S.max[p];i++)h+=i<S.hp[p]?'❤️':'🖤';
+    let it='';for(let i=0;i<6;i++){const k=S.items[p][i];it+=k?`<button class="it" onclick="useItem(${p},${i})" ${!hum?'disabled':''}><span class="i">${ITEMS[k].i}</span><b>${ITEMS[k].n}</b><small>${ITEMS[k].d}</small></button>`:'<div class="it empty">空</div>'}
+    const cls=['panel','AB'[p],isTurn?'on':'off',S.frozen[p]?'fx-frozen':'',(isTurn&&S.saw)?'fx-fire':'',S.sh[p]?'fx-ward':'',(S.healFx&&S.healFx[p])?'fx-heal':''].filter(Boolean).join(' ');
+    $('#pn'+p).className=cls;
+    const badges=(S.sh[p]?'<span>🛡️ 結界</span>':'')+((isTurn&&S.saw)?'<span>🔥 超載 ×2</span>':'')+(S.frozen[p]?'<span>❄️ 已冰凍</span>':'');
+    $('#pn'+p).innerHTML=(isTurn?'<div class="turn-pill">👉 輪到你行動！</div>':'')+`<h2 class="serif">${n(p)}</h2><div class="hearts">${h}</div><div class="badges">${badges}</div><div class="items">${it}</div><div class="side-acts"><button class="sact atk" onclick="fire(false)" ${!hum?'disabled':''}>⚔️ 攻擊對手</button><button class="sact self" onclick="fire(true)" ${!hum?'disabled':''}>🌀 對自己施放</button></div><button class="air" onclick="airdrop(${p})" ${!can?'disabled':''}>🌟 空投道具</button>`
+  }
+  $('#banner').style.setProperty('--c',S.turn===0?'var(--a)':'var(--b)');
+  const sdb=sdBonus20();
+  $('#banner').innerHTML=`👉 輪到：${n(S.turn)}`+(sdb?`<span class="sudden-tag">終局 +${sdb} 傷</span>`:'');
+  $('#rinfo').innerHTML=`第 ${S.round} 輪｜原始：🔥 ${S.orig.l} 💨 ${S.orig.b}`;
+  $('#chips').innerHTML=S.mag.map(()=>'<div class="chip">❓</div>').join('');
+  $('#hist').innerHTML=S.fired.length?'已擊發：'+S.fired.map(x=>x==='L'?'🔥':'💨').join(' '):'尚未擊發';
+  $('#log').innerHTML=S.logs.map(x=>`<div>${x}</div>`).join('');
+  kick()
+}
+
+const I21={bet:{i:'💥',n:'加註',d:'對手賭注 +1'},shield:{i:'🛡️',n:'護盾',d:'自己賭注 −1'},t17:{i:'🎯',n:'目標 17',d:'目標改 17'},t24:{i:'🎯',n:'目標 24',d:'目標改 24'},redraw:{i:'♻️',n:'重抽',d:'重抽明牌'},swap:{i:'🔀',n:'換牌',d:'互換明牌'},force:{i:'⛓️',n:'強迫',d:'強迫對手抽牌'}};
+const I22={m_shield:{i:'🛡️',n:'結界',d:'擋魔物傷'},m_potion:{i:'🧪',n:'藥水',d:'回 1 血'},m_scan:{i:'🔦',n:'探照',d:'顯數字'},m_exo:{i:'👻',n:'驅魔',d:'滅魔物+1💰'},m_gold:{i:'💰',n:'點金',d:'寶物 ×2'}};
+const K21=Object.keys(I21),K22=Object.keys(I22),IT=k=>ITEMS[k]||I21[k]||I22[k],ALL=[1,2,3,4,5,6,7,8,9,10,11];
+const sk=k=>(SFX[k==='potion'?'heal':k==='freeze'?'freeze':'supply']||SFX.supply)();
+const sum=a=>a.reduce((x,y)=>x+y,0),tot=p=>sum(S.open[p])+S.hid[p];
+function shuf(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+function kick(){if(!S||!S.ai||S.turn!==1||S.lock||S.over||S.busy)return;S.busy=true;setTimeout(()=>{S.busy=false;if(!S||S.lock||S.over||S.turn!==1)return;S.g==='21'?ai21():S.g==='22'?ai22():ai20()},850)}
+function ai20(){
+  const it=S.items[1],has=k=>it.indexOf(k),lv=S.lvl,rem=S.mag.length,L=S.orig.l-S.fired.filter(x=>x==='L').length;
+  const cur=lv===3?S.mag[0]:S.aiPeek;let pL=rem?L/rem:0;if(cur)pL=cur==='L'?1:0;
+  if(S.hp[1]<S.max[1]&&has('potion')>=0)return useItem(1,has('potion'));
+  if(!S.sh[1]&&has('ward')>=0&&Math.random()<.65)return useItem(1,has('ward'));
+  if(!cur&&lv>=1&&rem>1&&has('glass')>=0){const i=has('glass');S.aiPeek=S.mag[0];return useItem(1,i)}
+  if(cur==='L'&&has('rev')>=0){S.aiPeek='B';return useItem(1,has('rev'))}
+  if(cur==='L'&&!S.saw&&has('saw')>=0)return useItem(1,has('saw'));
+  if(!S.frozen[0]&&!S.lastFroze[1]&&has('freeze')>=0&&Math.random()<.6)return useItem(1,has('freeze'));
+  fire(pL<[.34,.5,.6,.5][lv]);
+}
+
+function start21(){S.starter=S.turn;S.round=0;new21()}
+function new21(){
+  S.round++;S.turn=S.starter;S.target=21;S.deck=shuf(ALL.slice());
+  S.hid=[S.deck.pop(),S.deck.pop()];S.open=[[S.deck.pop()],[S.deck.pop()]];
+  const b=1+S.carry+sdBonus21();S.bet=[b,b];S.stood=0;S.forced=[false,false];S.rev=false;
+  for(let p=0;p<2;p++)for(let i=0;i<S.cfg.items[p];i++)giveItem(p,true);
+  S.lock=false;render();
+}
+async function draw21(){
+  if(!S||S.lock||!S.deck.length)return;
+  S.lock=true;const p=S.turn;const c=S.deck.pop();
+  S.open[p].push(c);S.stood=0;S.forced[p]=false;
+  SFX.click();showSkillFx('🃏',`${n(p)} 抽到 ${c}`,'#f5b841');
+  render();await wait(900);if(!S.deck.length)return show21();
+  S.turn=1-p;S.lock=false;render();
+}
+async function stand21(){
+  if(!S||S.lock||S.forced[S.turn])return;
+  S.lock=true;S.stood++;
+  log(`✋ ${n(S.turn)} 選擇停牌`);
+  if(S.stood>=2)return show21();
+  S.turn=1-S.turn;S.lock=false;render();
+}
+function use21(p,idx){
+  if(!S||S.lock||S.over||S.turn!==p)return;
+  const k=S.items[p][idx];if(!k)return;const o=1-p;
+  let fxColor='#f5b841';
+  if(k==='bet'){
+    S.bet[o]++;fxColor='#ff5400';SFX.power();flash('#ff5400');
+    burstFx($('#pn'+o),'fx-burst-bet',800);
+    log(`💥 ${n(p)} 加註！${n(o)} 賭注變為 ${S.bet[o]}`);
+  }else if(k==='shield'){
+    S.bet[p]=Math.max(0,S.bet[p]-1);fxColor='#24d1e0';SFX.shield();
+    burstFx($('#pn'+p),'fx-burst-ward',850);
+    log(`🛡️ ${n(p)} 護盾！自己賭注減為 ${S.bet[p]}`);
+  }else if(k==='t17'){
+    S.target=17;fxColor='#f5b841';SFX.supply();
+    burstFx($('#banner'),'fx-burst-target',850);
+    log(`🎯 ${n(p)} 將目標改為 17！`);
+  }else if(k==='t24'){
+    S.target=24;fxColor='#f5b841';SFX.supply();
+    burstFx($('#banner'),'fx-burst-target',850);
+    log(`🎯 ${n(p)} 將目標改為 24！`);
+  }else if(k==='redraw'){
+    if(S.open[p].length&&S.deck.length){const old=S.open[p].pop();S.deck.unshift(old);shuf(S.deck);S.open[p].push(S.deck.pop())}
+    fxColor='#a855f7';SFX.shuffle();
+    burstFx($('#pn'+p),'fx-burst-rev',800);
+    log(`♻️ ${n(p)} 重抽了一張明牌！`);
+  }else if(k==='swap'){
+    if(S.open[0].length&&S.open[1].length){const a=S.open[0].pop(),b=S.open[1].pop();S.open[0].push(b);S.open[1].push(a)}
+    fxColor='#38bdf8';SFX.shuffle();
+    burstFx($('#pn0'),'fx-burst-swap',800);burstFx($('#pn1'),'fx-burst-swap',800);
+    log(`🔀 ${n(p)} 與對手互換明牌！`);
+  }else if(k==='force'){
+    S.forced[o]=true;fxColor='#c77dff';SFX.chain();flash('#c77dff');
+    log(`⛓️ ${n(p)} 強迫 ${n(o)} 下回合必須抽牌！`);
+  }
+  S.items[p].splice(idx,1);
+  showSkillFx(I21[k].i,I21[k].n,fxColor);
+  S.lock=true;render();
+  setTimeout(()=>{if(S&&!S.over){S.lock=false;render()}},950);
+}
+async function show21(){
+  S.rev=true;render();
+  const t=[tot(0),tot(1)],tgt=S.target;
+  const bust=[t[0]>tgt,t[1]>tgt];
+  const bothBust=bust[0]&&bust[1];
+  const st=i=>`<div style="display:inline-block;min-width:11rem;margin:.3rem .8rem;padding:1rem 1.5rem;border-radius:20px;background:#11172d;border:3px solid ${i===0?'var(--a)':'var(--b)'}">`
+    +`<div style="font-size:1.45rem;color:${i===0?'var(--a)':'var(--b)'};font-weight:900">${n(i)}</div>`
+    +`<div style="font-size:4.2rem;line-height:1.15;font-weight:900;color:${bust[i]?'#ff4d2e':'var(--gold)'}">${t[i]}</div>`
+    +`<div style="font-size:1.35rem;font-weight:900;color:${bust[i]?'#ff4d2e':'#4ade80'}">${bust[i]?'💥 爆牌！':'✅ 安全'}</div></div>`;
+  let resTxt='🤝 雙方平手！本局不扣血';
+  let w=-1;
+  if(bothBust){
+    S.carry=(S.carry||0)+1;
+    resTxt=`💥 雙方都爆牌！不扣血，下局賭注累積 +${S.carry}`;
+  }else if(t[0]!==t[1]){
+    w=bust[0]?1:bust[1]?0:t[0]>t[1]?0:1;
+    resTxt=`🏆 ${n(w)} 獲勝！`;
+  }
+  $('#ovT').innerHTML=`<span style="font-size:2.1rem;font-weight:900">🃏 攤牌結算（目標 ${tgt} 點）</span>`;
+  $('#ovN').innerHTML=`<div style="display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:.6rem;margin:1rem 0">${st(0)}<span style="font-size:2.4rem;font-weight:900;color:var(--dim)">VS</span>${st(1)}</div>`;
+  $('#ovS').innerHTML=`<span style="font-size:1.75rem;color:${bothBust?'#ff6a2b':'var(--gold)'};font-weight:900">${resTxt}</span>`;
+  $('#ov').classList.add('show');
+  await wait(4000);
+  $('#ov').classList.remove('show');
+  if(bothBust){
+    log(`💥 雙方皆爆牌！(${t[0]} vs ${t[1]}) → 不扣血，下局賭注累加為 +${S.carry}`);
+  }else if(w!==-1){
+    const dmg=S.bet[1-w];
+    S.hp[1-w]=Math.max(0,S.hp[1-w]-dmg);
+    if(dmg>0){flash('#ff4d2e');SFX.boom();showSkillFx('💥',`${n(1-w)} −${dmg} ❤️`,'#ff4d2e')}
+    log(`🃏 攤牌：${t[0]}${bust[0]?'(爆)':''} vs ${t[1]}${bust[1]?'(爆)':''}（目標 ${tgt}）→ ${n(w)} 勝！`);
+    await wait(1200);
+    if(S.hp[1-w]<=0)return win(w);
+  }else{
+    log(`🃏 平手！(${t[0]} vs ${t[1]})`);
+  }
+  new21();
+}
+function pb21(base,pool,h){let b=0,t=0;for(const x of(h?[h]:pool))for(const c of pool){if(c===x)continue;t++;if(base+x+c>S.target)b++}return t?b/t:0}
+function pool21(){const k=[...S.open[0],...S.open[1]];return ALL.filter(c=>!k.includes(c))}
+function ai21(){
+  const lv=S.lvl,T=S.target,ch=lv===3,mine=sum(S.open[1]),it=S.items[1];
+  const pbd=ch?pb21(mine,S.deck,S.hid[1]):pb21(mine,pool21(),0),last=S.open[1][S.open[1].length-1]||0;
+  const use=k=>{const i=it.indexOf(k);if(i<0)return false;use21(1,i);return true};
+  if(S.bet[1]>=2&&use('shield'))return;
+  if(Math.random()<[.3,.5,.65,.7][lv]&&use('bet'))return;
+  if(pbd>.5&&T<24&&use('t24'))return;
+  if(pbd<.25&&T>17&&use('t17'))return;
+  if(last>=9&&Math.random()<.5&&use('redraw'))return;
+  if(Math.random()<[.2,.3,.45,.5][lv]&&(use('force')||use('swap')))return;
+  let draw;
+  if(ch){const mo=tot(0),ma=tot(1);draw=mo>T?false:(ma>mo&&ma<=T)?false:pbd<.75}
+  else draw=pbd<[.3,.45,.6][lv];
+  if(S.forced[1])draw=true;
+  if(!S.deck.length)draw=false;
+  draw?draw21():stand21();
+}
+function render21(){
+  const can=!S.lock&&!S.over;
+  for(let p=0;p<2;p++){
+    const isTurn=S.turn===p&&!S.over,hum=can&&isTurn&&!(S.ai&&p===1);
+    let h='';for(let i=0;i<S.max[p];i++)h+=i<S.hp[p]?'❤️':'🖤';
+    const cards=`<span class="cd hid">${S.rev?S.hid[p]:'?'}</span>`+S.open[p].map(c=>`<span class="cd">${c}</span>`).join('');
+    let it='';for(let i=0;i<6;i++){const k=S.items[p][i];it+=k?`<button class="it" onclick="use21(${p},${i})" ${!hum?'disabled':''}><span class="i">${I21[k].i}</span><b>${I21[k].n}</b><small>${I21[k].d}</small></button>`:'<div class="it empty">空</div>'}
+    const cls=['panel','AB'[p],isTurn?'on':'off',S.forced[p]?'fx-force':''].filter(Boolean).join(' ');
+    $('#pn'+p).className=cls;
+    const badges=`<span>💰 賭注 ${S.bet[p]}</span>`+(S.forced[p]?'<span>⛓️ 強制抽牌</span>':'');
+    $('#pn'+p).innerHTML=(isTurn?'<div class="turn-pill">👉 輪到你行動！</div>':'')+`<h2 class="serif">${n(p)}</h2><div class="hearts">${h}</div><div class="badges">${badges}</div><div class="cards">${cards}</div><div class="sum">${S.rev?tot(p):'??+'+sum(S.open[p])}</div><div class="items">${it}</div><div class="side-acts"><button class="sact atk" onclick="draw21()" ${!hum?'disabled':''}>🃏 抽牌</button><button class="sact self${S.forced[p]?' locked-chain':''}" onclick="stand21()" ${!hum||S.forced[p]?'disabled':''}>${S.forced[p]?'<span>🔒 禁錮中</span>':'✋ 停牌'}</button></div><button class="air" onclick="airdrop(${p})" ${!can?'disabled':''}>🌟 空投道具</button>`
+  }
+  $('#banner').style.setProperty('--c',S.turn===0?'var(--a)':'var(--b)');
+  const sdb21=sdBonus21();
+  const carryTag=S.carry>0?`<span class="sudden-tag" style="color:#ffd166;border:1px solid #ff6a2b">連爆 +${S.carry} 注</span>`:'';
+  const sdTag=sdb21>0?`<span class="sudden-tag">終局 +${sdb21} 注</span>`:'';
+   $('#banner').innerHTML=`👉 輪到：${n(S.turn)}｜目標 ${S.target}${sdTag}${carryTag}`;
+  $('#rinfo').innerHTML=`第 ${S.round} 局｜牌庫剩 ${S.deck.length} 張（下方為已翻開明牌）`;
+  const openCards = [...S.open[0], ...S.open[1]].sort((a,b)=>a-b);
+  $('#chips').innerHTML = openCards.map(c=>`<div class="chip">${c}</div>`).join('');
+  $('#hist').innerHTML = '';
+ $('#log').innerHTML=S.logs.map(x=>`<div>${x}</div>`).join('');
+  kick();
+}
+const nb=i=>{const C=S.cfg.C,R=S.cfg.R,r=Math.floor(i/C),c=i%C,a=[];for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++){if(!x&&!y)continue;const rr=r+y,cc=c+x;if(rr>=0&&rr<R&&cc>=0&&cc<C)a.push(rr*C+cc)}return a};
+const cnt=i=>{let m=0,t=0;nb(i).forEach(j=>{if(S.ty[j]===1)m++;else if(S.ty[j]===2)t++});return[m,t]};
+function start22(){
+  const{R:RR,C,M,T,V}=S.cfg,N=RR*C,ty=Array(N).fill(0),ids=shuf([...Array(N).keys()]);
+  for(let i=0;i<M;i++)ty[ids[i]]=1;
+  for(let i=0;i<T;i++)ty[ids[M+i]]=2;
+  Object.assign(S,{ty,val:ty.map(t=>t===2?1+rnd(V):0),op:Array(N).fill(false),coins:[0,0],lock:false,mhid:M,thid:T,goldBuff:[false,false],exoBuff:[false,false],scanMode:[false,false]});
+  for(let p=0;p<2;p++)for(let i=0;i<S.cfg.items[p];i++)giveItem(p,true);
+  SFX.supply();
+  log(`🗺️ 魔窟探險開始！魔物 ${M} 隻、寶物 ${T} 個`);
+  render();
+}
+function tapTile(i){if(!S||S.lock||S.over||(S.ai&&S.turn===1)||S.op[i])return;open22(i)}
+async function open22(i){
+  if(!S||S.lock||S.op[i])return;
+  S.lock=true;const p=S.turn,t=S.ty[i];S.op[i]=true;
+  if(t===1){
+    S.mhid--;
+    if(S.exoBuff&&S.exoBuff[p]){
+      S.exoBuff[p]=false;S.coins[p]+=1;SFX.supply();
+      showSkillFx('👻','驅魔成功！+1 金幣','#a855f7');
+      log(`👻 ${n(p)} 使用驅魔消滅了魔物，獲得 1 金幣！`);
+    }else if(S.sh[p]>0){
+      S.sh[p]=0;SFX.shatter();burstFx($('#pn'+p),'fx-burst-ward',850);
+      showSkillFx('🛡️','結界擋下了魔物傷害！','#7dd3fc');
+      log(`🛡️ ${n(p)} 的結界抵擋了魔物傷害！`);
+    }else{
+      S.hp[p]=Math.max(0,S.hp[p]-1);SFX.boom();flash('#ff4d2e');burstFx($('#game'),'shake',500);
+      showSkillFx('👹','踩到魔物！−1 ❤️','#ff4d2e');
+      log(`👹 ${n(p)} 踩到魔物，受到 1 點傷害！`);
+    }
+  }else if(t===2){
+    S.thid--;let v=S.val[i];
+    if(S.goldBuff&&S.goldBuff[p]){S.goldBuff[p]=false;v*=2;log(`💰 ${n(p)} 點金術生效！寶物翻倍為 +${v}`)}
+    S.coins[p]+=v;SFX.coin();
+    showSkillFx('💰',`獲得寶物 +${v} 金幣！`,'#f5b841');
+    log(`💰 ${n(p)} 獲得寶物 +${v} 金幣`);
+  }else{
+    SFX.click();
+    const[m,tr]=cnt(i);
+    log(`🔍 ${n(p)} 翻開安全格（周圍 👹${m}｜💰${tr}）`);
+  }
+  render();await wait(550);
+  if(S.hp[p]<=0){S.lock=false;return win(1-p)}
+  const remHid=S.op.filter(x=>!x).length;
+  if((!S.mhid&&!S.thid)||(S.cfg.endNoMon&&remHid===S.mhid&&S.thid===0)){
+    if(S.cfg.endNoMon&&remHid>0)log(`🏁 剩餘未翻開的 ${remHid} 格全是魔物，立即結算！`);
+    S.lock=false;return win(S.coins[0]>=S.coins[1]?0:1);
+  }
+  S.turn=1-p;S.lock=false;render();
+}
+function use22(p,idx){
+  if(!S||S.lock||S.over||S.turn!==p)return;
+  const k=S.items[p][idx];if(!k)return;
+  let fxColor='#f5b841';
+  if(k==='m_shield'){
+    S.sh[p]=1;fxColor='#7dd3fc';SFX.shield();burstFx($('#pn'+p),'fx-burst-ward',900);
+    log(`🛡️ ${n(p)} 展開結界（擋下一次魔物傷害）`);
+  }else if(k==='m_potion'){
+    S.hp[p]=Math.min(S.max[p],S.hp[p]+1);fxColor='#86efac';SFX.heal();
+    S.healFx[p]=true;setTimeout(()=>{if(S&&S.healFx){S.healFx[p]=false;render()}},1650);
+    log(`🧪 ${n(p)} 喝下藥水，回復 1 滴血`);
+  }else if(k==='m_scan'){
+    const hid=[];for(let i=0;i<S.ty.length;i++)if(!S.op[i]&&S.ty[i]===0)hid.push(i);
+    if(hid.length){
+      const pick=hid[rnd(hid.length)];S.op[pick]=true;
+      log(`🔦 ${n(p)} 使用探照燈，照亮了一格安全格！`);
+    }else{
+      log(`🔦 ${n(p)} 使用探照燈，但已無未翻開的安全格`);
+    }
+    fxColor='#fde047';SFX.supply();
+  }else if(k==='m_exo'){
+    S.exoBuff[p]=true;fxColor='#c084fc';SFX.power();
+    log(`👻 ${n(p)} 準備驅魔（下次踩到魔物直接消滅不受傷）`);
+  }else if(k==='m_gold'){
+    S.goldBuff[p]=true;fxColor='#fbbf24';SFX.coin();
+    log(`💰 ${n(p)} 啟動點金術（下次獲得寶物金幣 ×2）`);
+  }
+  S.items[p].splice(idx,1);
+  showSkillFx(I22[k].i,I22[k].n,fxColor);
+  S.lock=true;render();
+  setTimeout(()=>{if(S&&!S.over){S.lock=false;render()}},850);
+}
+function ai22(){
+  const lv=S.lvl,it=S.items[1],has=k=>it.indexOf(k),u=k=>{const i=has(k);if(i<0)return false;use22(1,i);return true};
+  if(S.hp[1]<S.max[1]&&u('m_potion'))return;
+  if(!S.sh[1]&&Math.random()<.5&&u('m_shield'))return;
+  const hid=[];for(let i=0;i<S.ty.length;i++)if(!S.op[i])hid.push(i);
+  if(!hid.length)return;
+  let pick;
+  if(lv===3){
+    const tr=hid.filter(i=>S.ty[i]===2),em=hid.filter(i=>S.ty[i]===0);
+    if(tr.length&&Math.random()<.5&&u('m_gold'))return;
+    pick=tr.length?tr[rnd(tr.length)]:em.length?em[rnd(em.length)]:hid[rnd(hid.length)];
+  }else{
+    const gm=S.mhid/hid.length,gt=S.thid/hid.length,W=[[-10,1],[-4,3],[-1.5,5]][lv],nm=S.cfg.nm;let best=-1e9;
+    hid.forEach(i=>{
+      let em=[],et=[],safe=false;
+      nb(i).forEach(j=>{if(!S.op[j]||S.ty[j]!==0)return;const[m,t]=cnt(j),h=nb(j).filter(x=>!S.op[x]).length;if(!h)return;
+        const rm=nb(j).filter(x=>S.op[x]&&S.ty[x]===1).length,rt=nb(j).filter(x=>S.op[x]&&S.ty[x]===2).length;
+        if(nm==='hell'){const nd=m+t-rm-rt;if(nd<=0)safe=true;const e=Math.min(1,Math.max(0,nd/h));em.push(e*S.mhid/(S.mhid+S.thid||1));et.push(e*S.thid/(S.mhid+S.thid||1))}
+        else{if(m-rm<=0)safe=true;em.push(Math.min(1,Math.max(0,(m-rm)/h)));if(nm==='std')et.push(Math.min(1,Math.max(0,(t-rt)/h)))}});
+      const av=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+      const pm=safe?0:(av(em)??gm),pt=av(et)??gt;
+      const sc=pm*W[0]+pt*W[1]+Math.random()*.01;if(sc>best){best=sc;pick=i}});
+  }
+  open22(pick);
+}
+function render22(){
+  const can=!S.lock&&!S.over;
+  for(let p=0;p<2;p++){
+    const isTurn=S.turn===p&&!S.over,hum=can&&isTurn&&!(S.ai&&p===1);
+    let h='';for(let i=0;i<S.max[p];i++)h+=i<S.hp[p]?'❤️':'🖤';
+    let it='';for(let i=0;i<6;i++){
+      const k=S.items[p][i];
+      it+=k?`<button class="it" onclick="use22(${p},${i})" ${!hum?'disabled':''}><span class="i">${I22[k].i}</span><b>${I22[k].n}</b><small>${I22[k].d}</small></button>`:'<div class="it empty">空</div>';
+    }
+    const cls=['panel','AB'[p],isTurn?'on':'off',S.sh[p]?'fx-ward':'',(S.healFx&&S.healFx[p])?'fx-heal':''].filter(Boolean).join(' ');
+    $('#pn'+p).className=cls;
+    const badges=(S.sh[p]?'<span>🛡️ 結界</span>':'')+((S.exoBuff&&S.exoBuff[p])?'<span>👻 驅魔</span>':'')+((S.goldBuff&&S.goldBuff[p])?'<span>💰 點金×2</span>':'');
+    $('#pn'+p).innerHTML=(isTurn?'<div class="turn-pill">👉 輪到你行動！</div>':'')+`<h2 class="serif">${n(p)}</h2><div class="hearts">${h}</div><div class="badges">${badges}</div><div class="sum">💰 ${S.coins[p]}</div><div class="items">${it}</div><button class="air" onclick="airdrop(${p})" ${!can?'disabled':''}>🌟 空投道具</button>`;
+  }
+  $('#banner').style.setProperty('--c',S.turn===0?'var(--a)':'var(--b)');
+  const nmTxt=S.cfg.nm==='std'?'標準':S.cfg.nm==='simple'?'簡單':'地獄';
+  $('#banner').innerHTML=`👉 輪到：${n(S.turn)}｜剩 👹${S.mhid} 💰${S.thid}<span class="sudden-tag">${nmTxt}</span>`;
+  const b=$('#board');
+  b.style.setProperty('--n',Math.max(S.cfg.R,S.cfg.C));
+  b.style.gridTemplateColumns=`repeat(${S.cfg.C},1fr)`;
+  b.innerHTML=S.ty.map((t,i)=>{
+    if(!S.op[i])return `<button class="tile hid" onclick="tapTile(${i})" ${!can||(S.ai&&S.turn===1)?'disabled':''}></button>`;
+    if(t===1)return `<div class="tile op mon">👹</div>`;
+    if(t===2)return `<div class="tile op tre">💰<i class="t">${S.val[i]}</i></div>`;
+    const[m,tr]=cnt(i);
+    if(S.cfg.nm==='simple')return `<div class="tile op">${m?`<b class="m">${m}</b>`:''}</div>`;
+    if(S.cfg.nm==='hell'){const tot=m+tr;return `<div class="tile op">${tot?`<b>${tot}</b>`:''}</div>`}
+    return `<div class="tile op">${m?`<b class="m">${m}</b>`:''}${tr?`<i class="t">${tr}</i>`:''}</div>`;
+  }).join('');
+  $('#log').innerHTML=S.logs.map(x=>`<div>${x}</div>`).join('');
+  kick();
+}
+
+/* ---------- Race Game V6 ---------- */
+const RACERS=[
+  {id:'r',sn:'紅殼',cn:'紅駱駝',c:'#e63946',e:'🐌',ce:'🐪'},
+  {id:'b',sn:'藍殼',cn:'藍駱駝',c:'#1d70b8',e:'🐌',ce:'🐫'},
+  {id:'y',sn:'黃殼',cn:'黃駱駝',c:'#e9a100',e:'🐌',ce:'🐪'},
+  {id:'g',sn:'綠殼',cn:'綠駱駝',c:'#2a9d63',e:'🐌',ce:'🐫'},
+  {id:'p',sn:'紫殼',cn:'紫駱駝',c:'#7b2cbf',e:'🐌',ce:'🐫'}
+];
+const rName=(r,type)=>(type||R?.type)==='snail'?r.sn:r.cn;
+const rEmoji=(r,type)=>(type||R?.type)==='snail'?r.e:r.ce;
+function startRace(type){
+  document.body.classList.add('theme-garden');
+  const cnt=Math.min(5,Math.max(2,parseInt($('#rcN').value)||3));
+  const len=Math.min(20,Math.max(10,parseInt($('#rcLen').value)||16));
+  const rollReward=Math.max(1,parseInt($('#rcRoll').value)||1);
+  const players=Array.from({length:cnt},(_,i)=>({name:raceP[i].n,ai:raceP[i].ai,lvl:raceP[i].lvl??1,coins:3,color:RP_COLORS[i],legBets:[],winBet:null,losBet:null}));
+  R={type,len,rollReward,players,turn:0,over:false,lock:false,leg:1,pos:RACERS.map(()=>0),stack:RACERS.map((_,i)=>i),diceLeft:RACERS.map((_,i)=>i),legTickets:RACERS.map(()=>[5,3,2]),logs:[`🏁 ${type==='snail'?'蝸牛大賽':'駱駝大賽'}開始！共 ${cnt} 位玩家`]};
+  $('#setup').style.display='none';$('#raceGame').style.display='flex';$('#gear').style.display='none';$('#ruleBtnTop').style.display='none';
+  $('#raceTitle').textContent=type==='snail'?'🐌 蝸牛大賽（陽光花園）':'🐫 駱駝大賽（沙漠綠洲）';
+  renderRace();
+}
+function rLog(m){R.logs.unshift(m);if(R.logs.length>8)R.logs.pop()}
+function ranking(){return RACERS.map((_,i)=>i).sort((a,b)=>R.pos[b]!==R.pos[a]?R.pos[b]-R.pos[a]:R.stack.indexOf(b)-R.stack.indexOf(a))}
+
+async function raceRoll(){
+  if(!R||R.over||R.lock)return;R.lock=true;SFX.dice();
+  const p=R.players[R.turn];p.coins+=R.rollReward;
+  const di=rnd(R.diceLeft.length),ri=R.diceLeft.splice(di,1)[0],step=1+rnd(3);
+  const rc=RACERS[ri],nm=rName(rc);
+  showSkillFx(rEmoji(rc),`${nm} 前進 +${step} 格！`,rc.c);
+  if(R.type==='snail'){R.pos[ri]=Math.min(R.len,R.pos[ri]+step)}else{
+    const from=R.pos[ri],onSame=R.stack.filter(x=>R.pos[x]===from),idx=onSame.indexOf(ri),group=onSame.slice(idx);
+    R.stack=R.stack.filter(x=>!group.includes(x));
+    group.forEach(x=>{R.pos[x]=Math.min(R.len-1,from+step);R.stack.push(x)});
+  }
+  rLog(`🎲 ${p.name} 擲出【${nm}】前進 ${step} 格（+${R.rollReward}💰）`);
+  renderRace();
+  await wait(1150);
+  if(R.pos[ri]>=(R.type==='snail'?R.len:R.len-1)){finishRace();return}
+  if(R.diceLeft.length===0){settleLeg(true);return}
+  nextRaceTurn();
+}
+function settleLeg(showModal){
+  const rk=ranking(),first=rk[0],second=rk[1],doneLeg=R.leg;
+  const deltas=R.players.map(pl=>{
+    const before=pl.coins;
+    pl.legBets.forEach(b=>{if(b.r===first)pl.coins+=b.v;else if(b.r===second)pl.coins+=1;else pl.coins=Math.max(0,pl.coins-1)});
+    pl.legBets=[];
+    return pl.coins-before;
+  });
+  const fNm=rName(RACERS[first]),sNm=rName(RACERS[second]);
+  rLog(`🏆 第 ${doneLeg} 分段結算！第 1 名：${fNm}｜第 2 名：${sNm}`);
+  R.leg++;R.diceLeft=RACERS.map((_,i)=>i);R.legTickets=RACERS.map(()=>[5,3,2]);SFX.coin();
+  if(showModal){
+    R.lock=true;
+    $('#legOvT').textContent=`🏆 第 ${doneLeg} 分段結算！`;
+    $('#legOvR').innerHTML=`🥇 領先：${rEmoji(RACERS[first])} ${fNm}　｜　🥈 第二：${rEmoji(RACERS[second])} ${sNm}`;
+    $('#legOvL').innerHTML=R.players.map((pl,i)=>{
+      const d=deltas[i],cls=d>0?'pos':d<0?'neg':'zero',txt=d>0?`+${d} 💰`:d<0?`${d} 💰`:`±0 💰`;
+      return `<div class="leg-row"><span><span class="rp-dot" style="background:${pl.color};display:inline-block;vertical-align:middle;margin-right:.35rem"></span>${esc(pl.name)}（目前 💰${pl.coins}）</span><span class="leg-delta ${cls}">${txt}</span></div>`;
+    }).join('');
+    $('#legOv').classList.add('show');
+    renderRace();
+  }
+}
+function closeLegModal(){
+  $('#legOv').classList.remove('show');
+  SFX.click();
+  if(!R||R.over)return;
+  nextRaceTurn();
+}
+function betLeg(ri){if(!R||R.over||R.lock||!R.legTickets[ri].length)return;const v=R.legTickets[ri].shift(),p=R.players[R.turn];p.legBets.push({r:ri,v});SFX.click();rLog(`🎟️ ${p.name} 押注「${rName(RACERS[ri])}」分段（+${v}）`);nextRaceTurn()}
+function betEnd(ri,isWin){if(!R||R.over||R.lock)return;const p=R.players[R.turn];if(isWin){if(p.winBet!==null)return;p.winBet=ri;rLog(`👑 ${p.name} 已秘密押注總冠軍`)}else{if(p.losBet!==null)return;p.losBet=ri;rLog(`🐢 ${p.name} 已秘密押注墊底`)}SFX.click();nextRaceTurn()}
+function raceAiTurn(){
+  if(!R||R.over)return;
+  const p=R.players[R.turn], lv=p.lvl??1;
+  const rk=ranking(), lead=rk[0], second=rk[1], last=rk[rk.length-1];
+  const progress=Math.max(...R.pos)/(R.type==='snail'?R.len:R.len-1);
+  // 估算每位選手本分段期望價值 (Camel 會額外計算未擲骰的背負加成)
+  const ev=RACERS.map((_,i)=>{
+    let score=(rk.length-rk.indexOf(i))*2.2 + R.pos[i]*0.8;
+    if(R.diceLeft.includes(i))score+=2.1; // 還沒走過本分段，仍有往前機會
+    if(R.type==='camel'){
+      const under=R.stack.filter(x=>R.pos[x]===R.pos[i]);
+      const idx=under.indexOf(i);
+      const unrolledUnder=under.slice(0,idx).filter(x=>R.diceLeft.includes(x)).length;
+      score+=unrolledUnder*1.85; // 下面有還沒走過的駱駝，搭便車機率高！
+    }
+    return score;
+  });
+  const bestR=ev.map((s,i)=>({i,s,t:R.legTickets[i][0]||0})).filter(x=>x.t>0).sort((a,b)=>(b.s+b.t*0.65)-(a.s+a.t*0.65))[0];
+  // 1) 開掛難度 (lv===3)：優先搶最高期望值的分段票，且在中後段精準秘密押注總冠/墊底
+  if(lv===3){
+    if(progress>=0.45&&p.winBet===null)return betEnd(lead,true);
+    if(progress>=0.45&&p.losBet===null)return betEnd(last,false);
+    if(bestR&&(R.diceLeft.length<=2||bestR.t>=3))return betLeg(bestR.i);
+    return raceRoll();
+  }
+  // 2) 保守 (lv===0)：愛領擲骰獎勵 (+金幣)，只在第 1 名還有 5 分票且很穩時才偶爾下注
+  if(lv===0){
+    if(progress>=0.75&&p.winBet===null&&Math.random()<.5)return betEnd(lead,true);
+    if(R.legTickets[lead][0]===5&&Math.random()<.3)return betLeg(lead);
+    return raceRoll();
+  }
+  // 3) 激進 (lv===2)：積極搶分段票 (包含第 2 名與高報酬票) 與秘密押注
+  if(lv===2){
+    if(progress>=0.5&&p.winBet===null&&Math.random()<.55)return betEnd(Math.random()<.75?lead:second,true);
+    if(progress>=0.55&&p.losBet===null&&Math.random()<.5)return betEnd(last,false);
+    if(bestR&&Math.random()<.68)return betLeg(bestR.i);
+    return raceRoll();
+  }
+  // 4) 均衡 (lv===1)：看局勢決定擲骰賺錢或押注領先者
+  if(progress>=0.6&&p.winBet===null&&Math.random()<.45)return betEnd(lead,true);
+  if(progress>=0.65&&p.losBet===null&&Math.random()<.35)return betEnd(last,false);
+  if(bestR&&Math.random()<.48)return betLeg(bestR.i);
+  return raceRoll();
+}
+function nextRaceTurn(){
+  R.turn=(R.turn+1)%R.players.length;R.lock=false;renderRace();
+  if(!R.over&&R.players[R.turn].ai){R.lock=true;setTimeout(()=>{R.lock=false;if(R.over)return;raceAiTurn()},800)}
+}
+function finishRace(){
+  R.over=true;settleLeg(false);const rk=ranking(),winR=rk[0],losR=rk[rk.length-1];
+  R.players.forEach(p=>{if(p.winBet===winR)p.coins+=8;if(p.losBet===losR)p.coins+=8});
+  const sorted=[...R.players].sort((a,b)=>b.coins-a.coins);renderRace();SFX.win();confetti();
+  $('#winT').innerHTML=`冠軍：${rName(RACERS[winR])}｜大富翁：${esc(sorted[0].name)}（💰 ${sorted[0].coins}）`;$('#win').classList.add('show');
+  const c0=R.players[0]?R.players[0].coins:0,c1=R.players[1]?R.players[1].coins:0;
+  const raceWinner=c0>c1?0:c1>c0?1:-1;
+  reportWarResult(raceWinner,R.type,Boolean(R.players[1]&&R.players[1].ai));
+}
+function renderRace(){
+  const cur=R.players[R.turn],dis=cur.ai||R.over;
+  $('#racePlayers').innerHTML=R.players.map((p,i)=>{
+    const legDots=p.legBets.map(b=>`<span class="tk-dot" style="background:${RACERS[b.r].c}" title="${rName(RACERS[b.r])} +${b.v}">${b.v}</span>`).join('');
+    const endTags=(p.winBet!==null?'<span class="end-tag">👑已押冠</span>':'')+(p.losBet!==null?'<span class="end-tag">🐢已押底</span>':'');
+    return `<div class="rpl${i===R.turn?' on':''}" style="--pc:${p.color}">
+      <div class="rpl-top"><span class="rp-dot" style="background:${p.color}"></span>${esc(p.name)}${p.ai?`<small style="opacity:.8">(${RACE_AI_LABELS[p.lvl??1]})</small>`:""}｜💰${p.coins}</div>
+      <div class="rpl-st">${legDots}${endTags||(!legDots?'<span style="font-size:.76rem;opacity:.65">尚無押注</span>':'')}</div>
+    </div>`;
+  }).join('');
+  $('#raceTurnBanner').style.setProperty('--c',cur.color);
+  $('#raceTurnBanner').innerHTML=`👉 目前輪到：${esc(cur.name)}${cur.ai?'（AI 思考中…）':''}｜剩餘 ${R.len-Math.max(...R.pos)} 格`;
+  if(R.type==='snail'){
+    $('#trackWrap').innerHTML=RACERS.map((r,i)=>{
+      const cells=Array.from({length:R.len+1},(_,cell)=>`<div class="s-cell${cell===R.len?' fin':''}">${cell===R.pos[i]?`<span class="sn-tok">${r.e}</span>`:''}<span class="sn-num">${cell===0?'起':cell===R.len?'🏁':cell}</span></div>`).join('');
+      return `<div class="snail-row" style="--rc:${r.c}"><div class="snail-name">${rName(r)}<br><small>${R.pos[i]}/${R.len}</small></div><div class="snail-grid" style="grid-template-columns:repeat(${R.len+1},1fr)">${cells}</div></div>`;
+    }).join('');
+  }else{
+    $('#trackWrap').innerHTML=`<div class="camel-grid">`+Array.from({length:R.len},(_,cell)=>{
+      const here=R.stack.filter(x=>R.pos[x]===cell);
+      return `<div class="c-cell${cell===R.len-1?' fin':''}">${here.map(x=>`<span class="c-tok-badge" style="--rc:${RACERS[x].c}" title="${rName(RACERS[x])}">${RACERS[x].ce}</span>`).join('')}<span class="c-num">${cell===R.len-1?'🏁':cell+1}</span></div>`;
+    }).join('')+`</div>`;
+  }
+  const diceUsed=RACERS.map((_,i)=>i).filter(i=>!R.diceLeft.includes(i));
+  $('#raceDiceInfo').textContent=`第 ${R.leg} 分段｜本輪剩 ${R.diceLeft.length} 顆骰子`;
+  $('#raceDiceStatus').innerHTML=`
+    <div class="ds-row"><b>還剩下：</b>${R.diceLeft.length?R.diceLeft.map(i=>`<span class="d-chip" style="background:${RACERS[i].c}">${rEmoji(RACERS[i])} ${rName(RACERS[i])}</span>`).join(''):'<span style="color:#666">本輪已全部骰完</span>'}</div>
+    <div class="ds-row"><b>已骰出：</b>${diceUsed.length?diceUsed.map(i=>`<span class="d-chip used" style="background:${RACERS[i].c}">${rName(RACERS[i])}</span>`).join(''):'<span style="color:#666">尚未骰出</span>'}</div>
+  `;
+  $('#btnRaceRoll').disabled=dis;$('#btnRaceRoll').textContent=`🎲 擲骰前進（+${R.rollReward} 金幣）`;
+  $('#betGrid').innerHTML=RACERS.map((r,i)=>{
+    const t=R.legTickets[i][0];
+    return `<div class="bet-row"><span class="r-dot" style="background:${r.c}"></span><span class="cname">${rName(r)}</span>
+      <button class="b-btn leg" onclick="betLeg(${i})" ${dis||!t?'disabled':''}>分段 ${t||'-'}</button>
+      <button class="b-btn win" onclick="betEnd(${i},true)" ${dis||cur.winBet!==null?'disabled':''}>押冠軍</button>
+      <button class="b-btn los" onclick="betEnd(${i},false)" ${dis||cur.losBet!==null?'disabled':''}>押墊底</button></div>`;
+  }).join('');
+  $('#raceLog').innerHTML=R.logs.map(x=>`<div>${x}</div>`).join('');
+}
+
+const GAME_RULES={
+  '20':{
+    t:'🔫 魔導輪盤｜遊戲規則與說明',
+    sections:[
+      {h:'🎯 遊戲目標與流程',items:[
+        '<b>目標</b>：讓對手的血量歸零就獲勝。',
+        '<b>裝填與洗牌</b>：每輪會裝入隨機數量的「🔥 烈焰爆裂彈」與「💨 迷霧啞彈」，洗牌後輪流發射。',
+        '<b>回合行動</b>：可選擇「⚔️ 攻擊對手」或「🌀 對自己施放」。若對自己施放且是<b>啞彈</b>，就能<b>額外多獲得一回合</b>！'
+      ]},
+      {h:'🎒 道具說明',items:[
+        '🔍 <b>真視水晶</b>：偷看彈匣中第一發子彈是爆裂彈還是啞彈。',
+        '⚡ <b>超載核心</b>：讓下一發爆裂彈的傷害 ×2。',
+        '🧪 <b>治療藥水</b>：立刻回復 1 滴血（不超過血量上限）。',
+        '❄️ <b>冰凍術</b>：凍結對手，讓對手跳過下一回合。',
+        '🔄 <b>元素轉換</b>：將目前第一發子彈反轉（爆裂 ↔ 啞彈）。',
+        '🛡️ <b>魔法結界</b>：獲得 1 回合的結界，抵免 1 點傷害。'
+      ]},
+      {h:'⚖️ 結算方式',items:[
+        '<b>傷害結算</b>：爆裂彈命中時造成基礎傷害（可被超載核心加倍、結界抵免 1 點）。',
+        '<b>終局增傷</b>：超過教師設定的輪數後，每多 1 輪，爆裂彈會自動疊加額外傷害。',
+        '<b>勝負判定</b>：任一方血量歸零時，另一方立即獲勝！'
+      ]}
+    ]
+  },
+  '21':{
+    t:'🃏 二十一點｜遊戲規則與說明',
+    sections:[
+      {h:'🎯 遊戲目標與流程',items:[
+        '<b>目標</b>：讓自己的手牌總和最接近 <b>21 點</b>（超過 21 點即爆牌）。',
+        '<b>發牌</b>：使用 1～11 點的數字牌；開局每位玩家有 1 張<b>暗牌</b>與 1 張<b>明牌</b>。',
+        '<b>回合行動</b>：輪流選擇「🃏 抽牌（再拿 1 張明牌）」或「✋ 停牌」。'
+      ]},
+      {h:'🎒 道具說明',items:[
+        '💥 <b>加註</b>：對手本局賭注 +1。　🛡️ <b>護盾</b>：自己本局賭注 −1。',
+        '🎯 <b>目標 17 / 24</b>：將本局的目標點數改為 17 或 24。',
+        '♻️ <b>重抽</b> / 🔀 <b>換牌</b> / ⛓️ <b>強迫</b>：重抽或互換明牌，或強迫對手抽牌。'
+      ]},
+      {h:'⚖️ 結算方式',items:[
+        '<b>攤牌時機</b>：當雙方都連續停牌，或牌庫抽完時立刻攤牌比大小。',
+        '<b>扣血計算</b>：爆牌者直接判輸；未爆牌則點數較大者獲勝，輸家扣除<b>本局賭注</b>血量（平手不扣血）。',
+        '<b>終局加注</b>：超過教師設定的局數後，每多 1 局賭注自動增加，加快分出勝負。'
+      ]}
+    ]
+  },
+  '22':{
+    t:'🗺️ 魔窟探險｜遊戲規則與說明',
+    sections:[
+      {h:'🎯 遊戲目標與流程',items:[
+        '<b>目標</b>：翻開地圖尋找金幣並避開魔物；血量歸零即敗，全部翻完則比金幣多寡。',
+        '<b>線索數字</b>：翻開安全格時，格子上的數字代表<b>周圍 8 格內有幾隻魔物</b>，可藉此推算哪裡安全！',
+        '<b>翻格事件</b>：踩到 👹 魔物會扣 1 滴血；踩到 💰 寶物會獲得隨機金幣。'
+      ]},
+      {h:'🎒 道具說明（預留擴充）',items:[
+        '🛡️ <b>結界</b>：抵擋魔物傷害。　🧪 <b>藥水</b>：回復 1 滴血。',
+        '🔦 <b>探照</b>：隨機照亮安全格。　👻 <b>驅魔</b>：下次踩魔物消滅並獲得 +1 金幣。　💰 <b>點金</b>：寶物金幣 ×2。'
+      ]},
+      {h:'⚖️ 結算方式',items:[
+        '<b>中途淘汰</b>：任一方血量歸零，另一方立即獲勝。',
+        '<b>終局結算</b>：當所有魔物與寶物都被翻開時，比較雙方金幣總數，較多者（平手則先手方）獲勝。'
+      ]}
+    ]
+  },
+  'snail':{
+    t:'🐌 蝸牛大賽｜遊戲規則與說明',
+    sections:[
+      {h:'🎯 遊戲目標與流程',items:[
+        '<b>目標</b>：比賽結束時，擁有<b>最多金幣</b>的玩家成為大富翁獲勝！',
+        '<b>回合行動（二選一）</b>：',
+        '　① <b>🎲 擲骰前進</b>：隨機讓 1 隻本分段還沒走過的蝸牛前進 <b>1～3 格</b>，自己立刻獲得擲骰獎勵金幣。',
+        '　② <b>🎟️ 下注</b>：拿取某隻蝸牛的「分段票券（5 / 3 / 2 金幣）」，或是秘密押注整場的「總冠軍」或「墊底」。'
+      ]},
+      {h:'⚖️ 結算方式',items:[
+        '<b>分段結算</b>：每當 5 隻蝸牛的骰子都擲完，跳出結算大畫面：押中本輪<b>第 1 名</b>得票面金幣（5/3/2）、<b>第 2 名</b>得 +1 金幣、其餘 <b>−1 金幣</b>（最低 0）。',
+        '<b>總決賽結算</b>：只要有任一隻蝸牛抵達終點線，立刻進行最後一次分段結算，並公開「總冠軍」與「墊底」秘密押注，猜中各得 <b>+8 金幣</b>！'
+      ]}
+    ]
+  },
+  'camel':{
+    t:'🐫 駱駝大賽｜遊戲規則與說明',
+    sections:[
+      {h:'🎯 遊戲目標與核心特色',items:[
+        '<b>目標</b>：比賽結束時，擁有<b>最多金幣</b>的玩家成為大富翁獲勝！',
+        '<b>📚 駱駝疊疊樂</b>：駱駝停在已經有其他駱駝的格子時，會<b>疊在上方</b>；當下面的駱駝前進時，會把<b>背上所有駱駝一起載走</b>！',
+        '<b>🥇 排名規則</b>：跑最遠的領先；若在同一格內，<b>疊在最上面的駱駝</b>名次較高。'
+      ]},
+      {h:'🎲 回合行動（二選一）',items:[
+        '① <b>🎲 擲骰前進</b>：隨機讓 1 隻本分段還沒走過的駱駝前進 <b>1～3 格</b>（連同背上所有駱駝），自己立刻獲得擲骰獎勵金幣。',
+        '② <b>🎟️ 下注</b>：拿取某隻駱駝的「分段票券（5 / 3 / 2 金幣）」，或秘密押注整場的「總冠軍」或「墊底」。'
+      ]},
+      {h:'⚖️ 結算方式',items:[
+        '<b>分段結算</b>：每當 5 隻駱駝的骰子都擲完，跳出結算大畫面：押中本輪<b>第 1 名</b>得票面金幣（5/3/2）、<b>第 2 名</b>得 +1 金幣、其餘 <b>−1 金幣</b>（最低 0）。',
+        '<b>總決賽結算</b>：只要有任一隻駱駝抵達終點線，立刻進行最後一次分段結算，並公開「總冠軍」與「墊底」秘密押注，猜中各得 <b>+8 金幣</b>！'
+      ]}
+    ]
+  }
+};
+function openRules(mode){
+  const m=mode||curMode, r=GAME_RULES[m]||GAME_RULES['20'];
+  $('#rulesT').textContent=r.t;
+  $('#rulesB').innerHTML=r.sections.map(sec=>
+    `<div class="rules-sec">${sec.h}</div>` + sec.items.map(x=>`<div>${x}</div>`).join('')
+  ).join('');
+  $('#rulesOv').classList.add('show');
+  SFX.click();
+}
+function closeRules(){$('#rulesOv').classList.remove('show');SFX.click()}
+
+
+/* ---------- Guild War Embed Bridge (postMessage) ---------- */
+let EMBED_MATCH_ID = null;
+let EMBED_SENT = false;
+
+function reportWarResult(winnerIndex, mode, isAi) {
+  if (!EMBED_MATCH_ID || EMBED_SENT) return;
+  EMBED_SENT = true;
+  if (window.parent && window.parent !== window) {
+    window.parent.postMessage({
+      type: 'guild-war-result',
+      matchId: EMBED_MATCH_ID,
+      mode: String(mode),
+      ai: Boolean(isAi),
+      winnerIndex
+    }, '*');
+  }
+}
+
+window.addEventListener('message', (e) => {
+  const msg = e.data;
+  if (!msg || msg.type !== 'guild-war-setup') return;
+  EMBED_MATCH_ID = msg.matchId;
+  EMBED_SENT = false;
+  const cfg = msg.config || {};
+  const mode = String(cfg.mode || '20');
+  const isAiOpp = Boolean(cfg.opponent === 'ai' || cfg.ai);
+
+  pickMode(mode);
+  if (mode === 'snail' || mode === 'camel') {
+    // 公會戰預設：玩家 1 (公會 A) + 玩家 2 (公會 B) + 玩家 3 (中立 AI 攪局者)
+    $('#rcN').value = 3;
+    if (cfg.nameA) raceP[0].n = cfg.nameA;
+    raceP[0].ai = false;
+    if (cfg.nameB) raceP[1].n = cfg.nameB;
+    raceP[1].ai = isAiOpp;
+    raceP[1].lvl = cfg.aiLevel ?? 1;
+    raceP[2].n = 'AI 攪局者';
+    raceP[2].ai = true;
+    raceP[2].lvl = 1; // 均衡強度
+    renderRacePlayers();
+    startRace(mode);
+  } else {
+    if (cfg.nameA) $('#n0').value = cfg.nameA;
+    if (cfg.nameB) $('#n1').value = cfg.nameB;
+    if ($('#opp')) $('#opp').value = isAiOpp ? '1' : '0';
+    startGame(mode);
+  }
+});
+
+if (window.parent && window.parent !== window) {
+  window.parent.postMessage({ type: 'guild-war-ready' }, '*');
+}
+
+renderShop();
+renderRacePlayers();
+</script>
+</body>
+</html>
